@@ -212,6 +212,8 @@ $string['settings_albert_heading'] = 'Albert (Etalab) Configuration';
 $string['settings_albert_heading_desc'] = 'Albert is the French sovereign AI. Configure the API key here to allow teachers to use Albert without providing their own key.';
 $string['settings_albert_api_key'] = 'Albert API Key';
 $string['settings_albert_api_key_desc'] = 'API key for the Albert (Etalab) service. This key will be used for all activities using Albert as AI provider.';
+$string['settings_albert_model'] = 'Albert model';
+$string['settings_albert_model_desc'] = 'Model used for every correction, criteria generation and summary made with Albert. Keep deepseek-v4-flash as long as Albert serves it; switch to another model only if its access is restricted.';
 
 // AI Evaluation Details.
 $string['ai_criteria_details'] = 'Evaluation criteria details';
@@ -332,6 +334,7 @@ $string['ajax:already_submitted'] = 'Already submitted';
 $string['ajax:invalid_page'] = 'Invalid page';
 $string['ai_provider_admin_key'] = 'Admin key';
 $string['ai_albert_no_key'] = 'Albert API key is not configured. Please contact your administrator.';
+$string['ai_albert_unknown_model'] = 'The Albert model set by the administrator ({$a}) is not offered by this plugin. Please contact your administrator.';
 
 // Rate limiting settings.
 $string['settings_rate_limit'] = 'AI evaluation rate limit';

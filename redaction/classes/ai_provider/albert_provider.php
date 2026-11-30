@@ -35,8 +35,11 @@ class albert_provider extends base_provider {
     /** @var string API endpoint */
     const ENDPOINT = 'https://albert.api.etalab.gouv.fr/v1/chat/completions';
 
-    /** @var array Available models */
-    const MODELS = ['deepseek-v4-flash', 'albert-large', 'albert-base', 'guillaumetell-7b'];
+    /**
+     * @var string[] Chat models offered in the admin setting (30/11/2026, D-142): DeepSeek is kept as long as Albert
+     * serves it; gemma and gpt-oss are ready for the day its access is restricted to partner administrations.
+     */
+    const MODELS = ['deepseek-v4-flash', 'gemma-4-31b-it', 'gpt-oss-120b'];
 
     /** @var string Default model */
     const DEFAULT_MODEL = 'deepseek-v4-flash';
@@ -47,6 +50,32 @@ class albert_provider extends base_provider {
      * 5 minutes; without it, the same copy took 21 seconds, the content grade unchanged on 6 copies out of 8.
      */
     const MODELES_SANS_RAISONNEMENT = ['deepseek-v4-flash'];
+
+    /**
+     * @var string[] Models whose reasoning cannot be switched off: it is reduced, and counts in the tokens of the answer
+     * (bench of Sequence Manager, 29/11/2026: gpt-oss-120b with reasoning_effort low, 0.3 to 8 s per call).
+     */
+    const MODELES_RAISONNEMENT_REDUIT = ['gpt-oss-120b'];
+
+    /** @var int Smallest answer budget of a model that reasons: its reasoning comes before the answer. */
+    const JETONS_MIN_RAISONNEMENT = 8000;
+
+    /**
+     * Model chosen in the admin settings, DeepSeek when nothing is set.
+     *
+     * @return string
+     * @throws \moodle_exception When the setting names a model the plugin does not offer.
+     */
+    public static function get_configured_model(): string {
+        $model = (string) get_config('mod_redaction', 'albert_model');
+        if ($model === '') {
+            return self::DEFAULT_MODEL;
+        }
+        if (!in_array($model, self::MODELS, true)) {
+            throw new \moodle_exception('ai_albert_unknown_model', 'redaction', '', $model);
+        }
+        return $model;
+    }
 
     /**
      * Get the API key for Albert from admin settings.
@@ -94,10 +123,10 @@ class albert_provider extends base_provider {
     /**
      * Get the default model.
      *
-     * @return string
+     * @return string The model chosen in the admin settings.
      */
     public function get_default_model(): string {
-        return self::DEFAULT_MODEL;
+        return self::get_configured_model();
     }
 
     /**
@@ -142,6 +171,10 @@ class albert_provider extends base_provider {
         ];
         if (in_array($model, self::MODELES_SANS_RAISONNEMENT, true)) {
             $body['chat_template_kwargs'] = ['thinking' => false];
+        }
+        if (in_array($model, self::MODELES_RAISONNEMENT_REDUIT, true)) {
+            $body['reasoning_effort'] = 'low';
+            $body['max_tokens'] = max($maxtokens, self::JETONS_MIN_RAISONNEMENT);
         }
         return $body;
     }

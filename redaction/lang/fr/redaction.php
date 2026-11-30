@@ -212,6 +212,8 @@ $string['settings_albert_heading'] = 'Configuration Albert (Etalab)';
 $string['settings_albert_heading_desc'] = 'Albert est l\'IA souveraine française. Configurez ici la clé API pour permettre aux enseignants d\'utiliser Albert sans avoir à fournir leur propre clé.';
 $string['settings_albert_api_key'] = 'Clé API Albert';
 $string['settings_albert_api_key_desc'] = 'Clé API pour le service Albert (Etalab). Cette clé sera utilisée pour toutes les activités utilisant Albert comme fournisseur IA.';
+$string['settings_albert_model'] = 'Modèle Albert';
+$string['settings_albert_model_desc'] = 'Modèle utilisé pour toutes les corrections, générations de critères et synthèses faites avec Albert. Garder deepseek-v4-flash tant qu\'Albert le sert ; ne changer de modèle que si son accès est restreint.';
 
 // AI Evaluation Details.
 $string['ai_criteria_details'] = 'Détail des critères d\'évaluation';
@@ -332,6 +334,7 @@ $string['ajax:already_submitted'] = 'Déjà soumis';
 $string['ajax:invalid_page'] = 'Page invalide';
 $string['ai_provider_admin_key'] = 'Clé administrateur';
 $string['ai_albert_no_key'] = 'La clé API Albert n\'est pas configurée. Veuillez contacter votre administrateur.';
+$string['ai_albert_unknown_model'] = 'Le modèle Albert choisi par l\'administrateur ({$a}) n\'est pas proposé par ce plugin. Contactez votre administrateur.';
 
 // Paramètres de limitation.
 $string['settings_rate_limit'] = 'Limite de fréquence des évaluations IA';

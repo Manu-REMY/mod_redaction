@@ -1052,11 +1052,13 @@ class ai_evaluator {
      * @return string
      */
     public static function get_model_for_provider(string $provider): string {
+        if ($provider === 'albert') {
+            return albert_provider::get_configured_model();
+        }
         $models = [
             'openai' => 'gpt-4o-mini',
             'anthropic' => 'claude-3-5-sonnet-20241022',
             'mistral' => 'mistral-medium-latest',
-            'albert' => 'deepseek-v4-flash',
         ];
         return $models[$provider] ?? 'default';
     }

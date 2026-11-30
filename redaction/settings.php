@@ -39,6 +39,15 @@ if ($ADMIN->fulltree) {
         ''
     ));
 
+    $albertmodels = \mod_redaction\ai_provider\albert_provider::MODELS;
+    $settings->add(new admin_setting_configselect(
+        'mod_redaction/albert_model',
+        get_string('settings_albert_model', 'redaction'),
+        get_string('settings_albert_model_desc', 'redaction'),
+        \mod_redaction\ai_provider\albert_provider::DEFAULT_MODEL,
+        array_combine($albertmodels, $albertmodels)
+    ));
+
     // Rate limiting section.
     $settings->add(new admin_setting_heading(
         'mod_redaction/ratelimitheading',
