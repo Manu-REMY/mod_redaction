@@ -1,6 +1,7 @@
 <?php
 // Pure PHP check (no Moodle needed): the subjects assigned to groups are user data (request 20, D-143).
-// Duplicating an activity (a backup without user data) must not copy them: the copy starts with no group assigned.
+// Duplicating an activity (a backup without user data) must not copy them: the copy starts with no group assigned
+// and no deadline.
 // Usage: php test_sauvegarde_attributions.php
 
 $failures = 0;
@@ -52,6 +53,17 @@ test('backup: redaction_sujet_groupe is read only with user data', function() us
 test('restore: sujet_groupe is restored only with user data', function() use ($restore) {
     return substr_count($restore, "restore_path_element('redaction_sujet_groupe'") === 1
         && strpos(bloc_userinfo($restore), "restore_path_element('redaction_sujet_groupe'") !== false;
+});
+
+// 10/12/2026, Emmanuel: a copy starts with no deadline; the deadlines of the groups would submit it automatically too soon.
+test('backup: redaction_overrides (deadlines of groups and students) is read only with user data', function() use ($backup) {
+    return substr_count($backup, "set_source_table('redaction_overrides'") === 1
+        && strpos(bloc_userinfo($backup), "set_source_table('redaction_overrides'") !== false;
+});
+
+test('restore: overrides are restored only with user data', function() use ($restore) {
+    return substr_count($restore, "restore_path_element('redaction_override'") === 1
+        && strpos(bloc_userinfo($restore), "restore_path_element('redaction_override'") !== false;
 });
 
 test('backup: the subjects themselves stay outside user data', function() use ($backup) {

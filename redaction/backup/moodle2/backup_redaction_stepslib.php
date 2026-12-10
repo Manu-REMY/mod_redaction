@@ -231,7 +231,6 @@ class backup_redaction_activity_structure_step extends backup_activity_structure
         $redaction->set_source_table('redaction', ['id' => backup::VAR_ACTIVITYID]);
         $consignes->set_source_table('redaction_consignes', ['redactionid' => backup::VAR_PARENTID]);
         $correction->set_source_table('redaction_correction', ['redactionid' => backup::VAR_PARENTID]);
-        $override->set_source_table('redaction_overrides', ['redactionid' => backup::VAR_PARENTID]);
         $sujet->set_source_table('redaction_sujet', ['redactionid' => backup::VAR_PARENTID]);
 
         // Only include user data if requested.
@@ -241,6 +240,8 @@ class backup_redaction_activity_structure_step extends backup_activity_structure
             $aievaluation->set_source_table('redaction_ai_evaluations', ['submissionid' => backup::VAR_PARENTID]);
             $sujetreponse->set_source_table('redaction_sujet_reponse', ['submissionid' => backup::VAR_PARENTID]);
             $sujetmembre->set_source_table('redaction_sujet_membre', ['evaluationid' => backup::VAR_PARENTID]);
+            // The deadlines of groups and students are user data: a duplicated activity starts with none (10/12/2026).
+            $override->set_source_table('redaction_overrides', ['redactionid' => backup::VAR_PARENTID]);
             // The subjects assigned to the groups are user data: a duplicated activity starts with none (request 20).
             $sujetgroupe->set_source_table('redaction_sujet_groupe', ['redactionid' => backup::VAR_PARENTID]);
             // The subjects drawn for each student are user data.
