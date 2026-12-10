@@ -61,6 +61,8 @@ class backup_redaction_activity_structure_step extends backup_activity_structure
             'sujets_seuil',
             'langue_enabled',
             'langue_points',
+            'langue_exigence',
+            'langue_plafond',
             'sujets_phrases',
             'sujets_niveau',
             'sujets_theme',

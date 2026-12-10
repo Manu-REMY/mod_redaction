@@ -633,6 +633,14 @@ class ai_evaluator {
                 $evaluation->parsed_feedback = implode("\n\n", $commentaires);
                 $evaluation->sujets_json = json_encode($details, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
             }
+            // Request 3: the language requirement of the activity may cap the grade; the teacher's grade is never capped.
+            $languelue = json_decode((string) $evaluation->langue_json, true);
+            if (is_array($languelue) && $evaluation->parsed_grade !== null) {
+                [$languelue, $note] = langue::appliquer_plafond($languelue, (float) $evaluation->parsed_grade,
+                    (int) ($redaction->langue_exigence ?? langue::EXIGENCE_AUCUNE), (float) ($redaction->langue_plafond ?? 9.5));
+                $evaluation->parsed_grade = $note;
+                $evaluation->langue_json = json_encode($languelue, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+            }
             $evaluation->empreinte = $empreinte;
             $evaluation->status = 'completed';
             $evaluation->timemodified = time();

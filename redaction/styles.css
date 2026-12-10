@@ -2429,6 +2429,17 @@
     margin-bottom: 0.5rem;
 }
 
+/* Request 3: a capped grade, said in words with a shape, on a soft orange (negative) ground. */
+.mod_redaction .mod_redaction-langue-plafond {
+    margin: 0 0 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 2px solid #b54708;
+    border-radius: 0.5rem;
+    background: #fff3e8;
+    color: #5c2a00;
+    font-weight: 600;
+}
+
 .mod_redaction .mod_redaction-langue-paliers {
     margin: 0 0 0.75rem;
 }

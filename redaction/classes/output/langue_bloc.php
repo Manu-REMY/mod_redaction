@@ -101,8 +101,24 @@ class langue_bloc {
             }
         }
 
+        // Request 3: the cap and its reason, for the teacher with the computed grade, for the student with what to do.
+        $plafond = '';
+        if (is_array($langue['plafond'] ?? null)) {
+            $noms = array_map(fn($dimension) => \core_text::strtolower(get_string('langue_dim_' . $dimension, 'mod_redaction')),
+                array_intersect(langue::DIMENSIONS, (array) ($langue['plafond']['defaillantes'] ?? [])));
+            $exigence = langue::EXIGENCES[(int) ($langue['plafond']['exigence'] ?? 0)] ?? 'aucune';
+            $plafond = get_string($pourenseignant ? 'langue_plafond_enseignant' : 'langue_plafond_eleve', 'mod_redaction', (object) [
+                'plafond' => format_float((float) $langue['plafond']['note'], 1, true, true),
+                'avant' => format_float((float) ($langue['plafond']['avant'] ?? 0), 1, true, true),
+                'liste' => implode(', ', $noms),
+                'exigence' => get_string('langue_exigence_nom_' . $exigence, 'mod_redaction'),
+            ]);
+        }
+
         $ecartees = (int) ($langue['ecartees'] ?? 0);
         return [
+            'hasplafond' => $plafond !== '',
+            'plafond' => $plafond,
             'titre' => get_string('langue_titre', 'mod_redaction', (object) [
                 'points' => format_float((float) ($langue['points'] ?? 0), 1, true, true),
                 'sur' => format_float((float) ($langue['sur'] ?? 0), 1, true, true),

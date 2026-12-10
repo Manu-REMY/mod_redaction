@@ -137,5 +137,49 @@ test('sans règle ni conseil : chaînes vides', function () {
     return $lu['fautes'][0]['regle'] === '' && $lu['conseil'] === '';
 });
 
+
+// Request 3 (10/12/2026): the language requirement caps the grade when the language fails on too many dimensions.
+$p4 = fn(string $o, string $s, string $l, string $g) => ['orthographe' => $o, 'syntaxe' => $s, 'lexique' => $l, 'organisation' => $g];
+test('défaillantes : TI et I comptent, S et TS non', fn() =>
+    langue::defaillantes($p4('TI', 'I', 'S', 'TS')) === ['orthographe', 'syntaxe']);
+test('aucun plafond : jamais', fn() => langue::plafonnee($p4('TI', 'TI', 'TI', 'TI'), langue::EXIGENCE_AUCUNE) === false);
+test('modéré : 3 défaillantes ne suffisent pas', fn() => langue::plafonnee($p4('TI', 'I', 'I', 'S'), langue::EXIGENCE_MODEREE) === false);
+test('modéré : les 4 défaillantes', fn() => langue::plafonnee($p4('I', 'I', 'I', 'I'), langue::EXIGENCE_MODEREE) === true);
+test('renforcé : 3 défaillantes', fn() => langue::plafonnee($p4('TI', 'I', 'I', 'S'), langue::EXIGENCE_RENFORCEE) === true);
+test('renforcé : 2 défaillantes ne suffisent pas', fn() => langue::plafonnee($p4('TI', 'I', 'S', 'S'), langue::EXIGENCE_RENFORCEE) === false);
+test('strict : 2 défaillantes', fn() => langue::plafonnee($p4('S', 'I', 'I', 'S'), langue::EXIGENCE_STRICTE) === true);
+test('strict : orthographe TI seule', fn() => langue::plafonnee($p4('TI', 'S', 'TS', 'S'), langue::EXIGENCE_STRICTE) === true);
+test('strict : orthographe I seule ne suffit pas', fn() => langue::plafonnee($p4('I', 'S', 'TS', 'S'), langue::EXIGENCE_STRICTE) === false);
+test('exigence inconnue : aucun plafond', fn() => langue::plafonnee($p4('TI', 'TI', 'TI', 'TI'), 9) === false);
+test('palier manquant : erreur, pas de faux succès', function() use ($p4) {
+    try {
+        langue::plafonnee(['orthographe' => 'TI'], langue::EXIGENCE_STRICTE);
+    } catch (\InvalidArgumentException $e) {
+        return true;
+    }
+    return false;
+});
+
+$lj = ['paliers' => $p4('TI', 'I', 'I', 'S'), 'points' => 0.67, 'sur' => 2.0];
+test('appliquer_plafond : renforcé, 15,1 devient 9,5 et garde la note calculée', function() use ($lj) {
+    [$l, $n] = langue::appliquer_plafond($lj, 15.1, langue::EXIGENCE_RENFORCEE, 9.5);
+    return $n === 9.5 && $l['plafond']['avant'] === 15.1 && $l['plafond']['note'] === 9.5
+        && $l['plafond']['defaillantes'] === ['orthographe', 'syntaxe', 'lexique'] && $l['plafond']['exigence'] === 2;
+});
+test('appliquer_plafond : modéré, rien ne change', function() use ($lj) {
+    [$l, $n] = langue::appliquer_plafond($lj, 15.1, langue::EXIGENCE_MODEREE, 9.5);
+    return $n === 15.1 && !isset($l['plafond']);
+});
+test('appliquer_plafond : note déjà sous le plafond, pas de mention', function() use ($lj) {
+    [$l, $n] = langue::appliquer_plafond($lj, 8.0, langue::EXIGENCE_RENFORCEE, 9.5);
+    return $n === 8.0 && !isset($l['plafond']);
+});
+test('appliquer_plafond : une reprise repart de la note calculée, avec le réglage du moment', function() use ($lj) {
+    [$l1] = langue::appliquer_plafond($lj, 15.1, langue::EXIGENCE_RENFORCEE, 9.5);
+    [$l2, $n2] = langue::appliquer_plafond($l1, 9.5, langue::EXIGENCE_AUCUNE, 9.5);
+    [$l3, $n3] = langue::appliquer_plafond($l1, 9.5, langue::EXIGENCE_STRICTE, 8.0);
+    return $n2 === 15.1 && !isset($l2['plafond']) && $n3 === 8.0 && $l3['plafond']['avant'] === 15.1;
+});
+
 echo $failures === 0 ? "\nOK\n" : "\n$failures FAILED\n";
 exit($failures === 0 ? 0 : 1);

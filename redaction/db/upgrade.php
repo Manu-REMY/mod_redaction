@@ -567,5 +567,20 @@ function xmldb_redaction_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026111311, 'redaction');
     }
 
+    if ($oldversion < 2026121004) {
+        // Request 3: the language requirement of an activity may cap the grade. Off by default.
+        $table = new xmldb_table('redaction');
+        $field = new xmldb_field('langue_exigence', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, '0', 'langue_points');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        $field = new xmldb_field('langue_plafond', XMLDB_TYPE_NUMBER, '5, 2', null, XMLDB_NOTNULL, null, '9.5', 'langue_exigence');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+
+        upgrade_mod_savepoint(true, 2026121004, 'redaction');
+    }
+
     return true;
 }

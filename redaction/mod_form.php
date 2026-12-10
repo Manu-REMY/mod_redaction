@@ -204,6 +204,25 @@ class mod_redaction_mod_form extends moodleform_mod {
         $mform->hideIf('langue_points', 'sujets_enabled', 'eq', 0);
         $mform->hideIf('langue_points', 'langue_enabled', 'eq', 0);
 
+        // Request 3: the language may cap the grade, off by default, set activity by activity.
+        $exigences = [];
+        foreach (\mod_redaction\langue::EXIGENCES as $valeur => $nom) {
+            $exigences[$valeur] = get_string('langue_exigence_' . $nom, 'redaction');
+        }
+        $mform->addElement('select', 'langue_exigence', get_string('langue_exigence', 'redaction'), $exigences);
+        $mform->setDefault('langue_exigence', \mod_redaction\langue::EXIGENCE_AUCUNE);
+        $mform->addHelpButton('langue_exigence', 'langue_exigence', 'redaction');
+        $mform->hideIf('langue_exigence', 'sujets_enabled', 'eq', 0);
+        $mform->hideIf('langue_exigence', 'langue_enabled', 'eq', 0);
+
+        $mform->addElement('text', 'langue_plafond', get_string('langue_plafond', 'redaction'), ['size' => 5]);
+        $mform->setType('langue_plafond', PARAM_FLOAT);
+        $mform->setDefault('langue_plafond', 9.5);
+        $mform->addHelpButton('langue_plafond', 'langue_plafond', 'redaction');
+        $mform->hideIf('langue_plafond', 'sujets_enabled', 'eq', 0);
+        $mform->hideIf('langue_plafond', 'langue_enabled', 'eq', 0);
+        $mform->hideIf('langue_plafond', 'langue_exigence', 'eq', \mod_redaction\langue::EXIGENCE_AUCUNE);
+
         // Sentences expected in each answer: a warning before the submission, never a grade.
         $phrases = [0 => get_string('sujets_phrases_aucune', 'redaction')];
         for ($i = 1; $i <= 5; $i++) {
@@ -270,6 +289,15 @@ class mod_redaction_mod_form extends moodleform_mod {
             if (!empty($data['langue_enabled']) && (!isset($data['langue_points']) || $data['langue_points'] < 2
                     || $data['langue_points'] > 10)) {
                 $errors['langue_points'] = get_string('langue_points_invalid', 'redaction');
+            }
+            if (!empty($data['langue_enabled'])) {
+                $exigence = (int) ($data['langue_exigence'] ?? \mod_redaction\langue::EXIGENCE_AUCUNE);
+                if (!array_key_exists($exigence, \mod_redaction\langue::EXIGENCES)) {
+                    $errors['langue_exigence'] = get_string('langue_exigence_invalid', 'redaction');
+                } else if ($exigence !== \mod_redaction\langue::EXIGENCE_AUCUNE
+                        && (!isset($data['langue_plafond']) || $data['langue_plafond'] < 0 || $data['langue_plafond'] > 20)) {
+                    $errors['langue_plafond'] = get_string('langue_plafond_invalid', 'redaction');
+                }
             }
         }
 

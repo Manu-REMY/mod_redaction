@@ -197,10 +197,13 @@ class sujets_eleve implements renderable, templatable {
             }
             $langue = langue_bloc::donnees($derniere->langue_json, false);
             if ($langue !== null && $derniere->parsed_grade !== null) {
-                $points = (float) (json_decode($derniere->langue_json, true)['points'] ?? 0);
+                $languelue = json_decode($derniere->langue_json, true);
+                $points = (float) ($languelue['points'] ?? 0);
                 $total = (float) $derniere->parsed_grade;
+                // Request 3: under a cap, the content is what the grade was before it.
+                $calculee = (float) ($languelue['plafond']['avant'] ?? $total);
                 $detailtentative = get_string('sujets_tentative_detail', 'mod_redaction', (object) [
-                    'fond' => format_float($total - $points, 1, true, true),
+                    'fond' => format_float($calculee - $points, 1, true, true),
                     'surfond' => format_float(\mod_redaction\notes_sujets::NOTE_MAX - $p, 1, true, true),
                     'langue' => format_float($points, 1, true, true),
                     'surlangue' => format_float($p, 1, true, true),
