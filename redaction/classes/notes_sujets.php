@@ -69,8 +69,28 @@ class notes_sujets {
         if (!$notes || in_array(null, $notes, true)) {
             return null;
         }
+        if (!self::langue_comptee($notes)) {
+            $pointslangue = 0.0;
+        }
         // To the tenth, as shown: 11.97 shown as 12 must validate a threshold of 12.
         return round(array_sum($notes) / count($notes) * (self::NOTE_MAX - $p) / self::NOTE_MAX + $pointslangue, 1);
+    }
+
+    /**
+     * Whether the language part may give points: only when some content is right (mod_gestionprojet request 56).
+     *
+     * A copy whose every answer is graded 0 on content gets no language point, however well it is written.
+     *
+     * @param array $notes Grade of each answer out of 20.
+     * @return bool
+     */
+    public static function langue_comptee(array $notes): bool {
+        foreach ($notes as $note) {
+            if ($note !== null && (float) $note > 0) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

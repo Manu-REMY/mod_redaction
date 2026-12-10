@@ -604,9 +604,10 @@ class ai_evaluator {
                 }
 
                 // The language of every answer written, in one separate call: its points come from the levels, never from the AI.
+                // No right content, no language point: the call is not even made.
                 $pointslangue = null;
                 $evaluation->langue_json = null;
-                if ($p > 0 && $textes) {
+                if ($p > 0 && $textes && notes_sujets::langue_comptee($notes)) {
                     $prompts = ai_prompt_builder::build_langue_prompt($titres, $textes, $lexiques);
                     if ($provider instanceof \mod_redaction\ai_provider\base_provider) {
                         $provider->limiter_attente(self::LANGUE_DELAI_APPEL, self::SUJET_REPRISES);

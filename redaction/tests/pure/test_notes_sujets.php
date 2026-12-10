@@ -244,6 +244,12 @@ test('total ROB4 fond 18 sans langue', fn() => notes_sujets::note_totale([18.0, 
 test('total fond 17 + 0,67, arrondi au dixième', fn() => notes_sujets::note_totale([17.0, 17.0], 0.67, 2.0) === 16.0);
 test('Un élève : 11,97 affiché 12 compte 12 (seuil 12 atteint)', fn() => notes_sujets::note_totale([12.19, 12.19], 1.0, 2.0) === 12.0);
 test('total fond incomplet + 2', fn() => notes_sujets::note_totale([14.0, 14.0], 2.0, 2.0) === 14.6);
+// mod_gestionprojet request 56, checked here 10/12: a copy with no right content gets no language point.
+test('fond 0 : aucun point de langue (total 0)', fn() => notes_sujets::note_totale([0.0, 0.0], 1.17, 2.0) === 0.0);
+test('fond 0 sur un seul sujet : la langue compte', fn() => notes_sujets::note_totale([0.0, 10.0], 1.0, 2.0) === 5.5);
+test('langue_comptee : non quand tout le fond vaut 0', fn() => notes_sujets::langue_comptee([0.0, 0.0]) === false);
+test('langue_comptee : oui dès qu\'un sujet a des points', fn() => notes_sujets::langue_comptee([0.0, 0.5]) === true);
+test('langue_comptee : non sans aucune réponse', fn() => notes_sujets::langue_comptee([]) === false);
 test('total sans langue = moyenne', fn() => notes_sujets::note_totale([14.0, 18.0], null, 2.0) === 16.0);
 test('total note manquante', fn() => notes_sujets::note_totale([14.0, null], 1.0, 2.0) === null);
 test('total sans sujet', fn() => notes_sujets::note_totale([], 1.0, 2.0) === null);
