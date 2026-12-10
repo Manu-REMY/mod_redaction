@@ -26,22 +26,6 @@ defined('MOODLE_INTERNAL') || die();
 
 $observers = [
     [
-        'eventname' => '\mod_redaction\event\submission_submitted',
-        'callback' => '\mod_redaction\notification_manager::handle_submission_received',
-    ],
-    [
-        'eventname' => '\mod_redaction\event\grade_updated',
-        'callback' => '\mod_redaction\notification_manager::handle_grade_released',
-    ],
-    [
-        'eventname' => '\mod_redaction\event\ai_evaluation_completed',
-        'callback' => '\mod_redaction\notification_manager::handle_ai_evaluation_complete',
-    ],
-    [
-        'eventname' => '\mod_redaction\event\ai_grade_applied',
-        'callback' => '\mod_redaction\notification_manager::handle_ai_grade_applied',
-    ],
-    [
         'eventname' => '\core\event\user_deleted',
         'callback'  => '\mod_redaction\observer::user_deleted',
     ],

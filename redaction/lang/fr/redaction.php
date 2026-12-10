@@ -369,29 +369,6 @@ $string['settings_auto_apply_delay_desc'] = 'Délai en minutes avant l\'applicat
 $string['task_apply_ai_grade'] = 'Appliquer les notes IA en attente';
 $string['status_pending_apply'] = 'Application en attente';
 
-// Notifications.
-$string['notification_submission_subject'] = 'Nouvelle soumission de {$a}';
-$string['notification_submission_body'] = '{$a->student} a soumis sa rédaction dans l\'activité « {$a->activity} » du cours « {$a->course} ».';
-$string['notification_submission_body_html'] = '<p><strong>{$a->student}</strong> a soumis sa rédaction dans l\'activité « <em>{$a->activity}</em> » du cours « <em>{$a->course}</em> ».</p>';
-$string['notification_submission_small'] = 'Nouvelle soumission de {$a}';
-$string['notification_grade_subject'] = 'Votre rédaction « {$a} » a été notée';
-$string['notification_grade_body'] = 'Votre rédaction dans l\'activité « {$a->activity} » a été notée : {$a->grade}/20 dans le cours « {$a->course} ».';
-$string['notification_grade_body_html'] = '<p>Votre rédaction dans l\'activité « <em>{$a->activity}</em> » a été notée : <strong>{$a->grade}/20</strong> dans le cours « <em>{$a->course}</em> ».</p>';
-$string['notification_grade_small'] = '{$a->activity} : {$a->grade}/20';
-$string['notification_ai_eval_subject'] = 'Évaluation IA terminée';
-$string['notification_ai_eval_body'] = 'L\'évaluation IA pour {$a->student} dans l\'activité « {$a->activity} » est terminée. Note suggérée : {$a->grade}/20 (fournisseur : {$a->provider}).';
-$string['notification_ai_eval_body_html'] = '<p>L\'évaluation IA pour <strong>{$a->student}</strong> dans l\'activité « <em>{$a->activity}</em> » est terminée. Note suggérée : <strong>{$a->grade}/20</strong> (fournisseur : {$a->provider}).</p>';
-$string['notification_ai_eval_small'] = 'Évaluation IA terminée pour {$a}';
-$string['notification_ai_grade_subject'] = 'Note IA appliquée pour « {$a} »';
-$string['notification_ai_grade_body'] = 'Une note générée par l\'IA a été automatiquement appliquée à votre rédaction dans « {$a->activity} » : {$a->grade}/20 dans le cours « {$a->course} ».';
-$string['notification_ai_grade_body_html'] = '<p>Une note générée par l\'IA a été automatiquement appliquée à votre rédaction dans « <em>{$a->activity}</em> » : <strong>{$a->grade}/20</strong> dans le cours « <em>{$a->course}</em> ».</p>';
-$string['notification_ai_grade_small'] = '{$a->activity} : note IA {$a->grade}/20';
-$string['view_evaluation'] = 'Voir l\'évaluation';
-$string['view_grade'] = 'Voir ma note';
-$string['messageprovider:submission_received'] = 'Notification quand un étudiant soumet sa rédaction';
-$string['messageprovider:grade_released'] = 'Notification quand une note est publiée';
-$string['messageprovider:ai_evaluation_complete'] = 'Notification quand une évaluation IA est terminée';
-
 // Opérations en masse.
 $string['bulk_evaluate'] = 'Évaluer tout avec l\'IA';
 $string['bulk_apply_grade'] = 'Appliquer toutes les notes IA';
