@@ -47,13 +47,13 @@ class restore_redaction_activity_structure_step extends restore_activity_structu
         $paths[] = new restore_path_element('redaction_correction', '/activity/redaction/correction');
         $paths[] = new restore_path_element('redaction_override', '/activity/redaction/overrides/override');
         $paths[] = new restore_path_element('redaction_sujet', '/activity/redaction/sujets/sujet');
-        $paths[] = new restore_path_element('redaction_sujet_groupe', '/activity/redaction/sujet_groupes/sujet_groupe');
 
         if ($userinfo) {
             $paths[] = new restore_path_element('redaction_submission', '/activity/redaction/submissions/submission');
             $paths[] = new restore_path_element('redaction_history', '/activity/redaction/submissions/submission/histories/history');
             $paths[] = new restore_path_element('redaction_ai_evaluation', '/activity/redaction/submissions/submission/ai_evaluations/ai_evaluation');
             $paths[] = new restore_path_element('redaction_sujet_reponse', '/activity/redaction/submissions/submission/sujet_reponses/sujet_reponse');
+            $paths[] = new restore_path_element('redaction_sujet_groupe', '/activity/redaction/sujet_groupes/sujet_groupe');
             $paths[] = new restore_path_element('redaction_sujet_eleve', '/activity/redaction/sujet_eleves/sujet_eleve');
             $paths[] = new restore_path_element('redaction_sujet_membre', '/activity/redaction/submissions/submission/ai_evaluations/ai_evaluation/sujet_membres/sujet_membre');
         }
