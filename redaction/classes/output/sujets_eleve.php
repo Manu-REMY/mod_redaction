@@ -96,8 +96,13 @@ class sujets_eleve implements renderable, templatable {
         $seuilecrit = $pc ? (string) \mod_redaction\notes_sujets::pourcent($seuil) : format_float($seuil, 0, true, true);
         $jauge = fn(?float $x): ?array => $pc && $x !== null ? self::jauge($x, $seuil) : null;
         // The grade is the current user's own: a member who joined later has none, whatever the group got.
-        $mesnotes = redaction_get_user_grades_sujets($redaction, $USER->id);
-        $note = isset($mesnotes[$USER->id]) && $mesnotes[$USER->id]->rawgrade !== null ? (float) $mesnotes[$USER->id]->rawgrade : null;
+        if (!empty($submission->apercu)) {
+            // Request 24: a preview is in no gradebook; its grade is the one of its own final correction.
+            $note = \mod_redaction\sujets::note_finale_de((int) $submission->id);
+        } else {
+            $mesnotes = redaction_get_user_grades_sujets($redaction, $USER->id);
+            $note = isset($mesnotes[$USER->id]) && $mesnotes[$USER->id]->rawgrade !== null ? (float) $mesnotes[$USER->id]->rawgrade : null;
+        }
         $valide = $note !== null && $note >= $seuil;
 
         // The comment of the teacher is shown while the teacher grade stands.

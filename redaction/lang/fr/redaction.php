@@ -970,3 +970,9 @@ $string['langue_titre_seul'] = 'Maîtrise de la langue';
 $string['langue_plafond_eleve_pc'] = 'Ton résultat est limité à {$a->plafond} % parce que ton écriture est insuffisante en : {$a->liste}. Relis-toi et corrige ces points pour obtenir le résultat de tes explications.';
 $string['sujets_jauge_aria'] = '{$a->valeur} % de réussite, seuil à {$a->seuil} %';
 $string['sujets_jauge_seuil'] = 'Seuil : {$a} %';
+
+// Request 24: preview of the student screen for the teacher.
+$string['apercu'] = 'Prévisualisation';
+$string['apercu_bandeau'] = 'Prévisualisation : voici ce que voit un élève, avec les premiers sujets de l\'activité. Les retours de l\'IA sont réels. Cette copie est la vôtre : elle ne donne aucune note dans le carnet et n\'apparaît pas dans la liste des copies des élèves.';
+$string['apercu_recommencer'] = 'Recommencer la prévisualisation';
+$string['apercu_impossible'] = 'Rien à prévisualiser pour l\'instant : il faut le mode sujets et au moins un sujet.';

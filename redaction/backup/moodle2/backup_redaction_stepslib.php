@@ -111,6 +111,7 @@ class backup_redaction_activity_structure_step extends backup_activity_structure
             'feedback',
             'feedbackformat',
             'training_count',
+            'apercu',
             'timesubmitted',
             'timecreated',
             'timemodified',

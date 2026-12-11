@@ -593,5 +593,16 @@ function xmldb_redaction_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026121100, 'redaction');
     }
 
+    if ($oldversion < 2026121102) {
+        // Request 24: the preview copy of a teacher, kept apart from the copies of the students.
+        $table = new xmldb_table('redaction_submission');
+        $field = new xmldb_field('apercu', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, '0', 'timemodified');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+
+        upgrade_mod_savepoint(true, 2026121102, 'redaction');
+    }
+
     return true;
 }

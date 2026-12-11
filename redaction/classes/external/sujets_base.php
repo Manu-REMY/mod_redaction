@@ -40,6 +40,7 @@ abstract class sujets_base extends external_api {
      *
      * The group is the one of the current user: a student never names it, so cannot act on another group.
      * When the activity is individual the submission is the student's own, with no group (groupid 0).
+     * A user who can grade gets the preview copy instead (request 24), with no group either.
      *
      * @param int $cmid Course module ID.
      * @return array [$cm, $redaction, $context, $groupid, $submission]
@@ -53,11 +54,16 @@ abstract class sujets_base extends external_api {
 
         $context = \context_module::instance($cm->id);
         self::validate_context($context);
-        require_capability('mod/redaction:submit', $context);
 
         if (empty($redaction->sujets_enabled)) {
             throw new \moodle_exception('sujets_disabled', 'mod_redaction');
         }
+
+        // Request 24: whoever grades the activity is never one of its students; the services act on the preview copy.
+        if (has_capability('mod/redaction:grade', $context)) {
+            return [$cm, $redaction, $context, 0, redaction_get_or_create_apercu($redaction, (int) $USER->id)];
+        }
+        require_capability('mod/redaction:submit', $context);
 
         if (\mod_redaction\sujets::individuel($redaction)) {
             $groupid = 0;

@@ -20,6 +20,7 @@
     * correctionurl - URL to correction model page
     * sujetsenabled - Boolean, true if the assigned subjects mode is on
     * sujetsurl - URL to the subjects editing page
+    * apercuurl - URL of the preview of the student screen, empty when there is nothing to preview
     * redactionurl - URL to redaction page
     * consignestitle - Title from consignes (or default)
     * buttonlabel - Label for the student action button
@@ -111,6 +112,11 @@
                 <a href="{{sujetsurl}}" class="mod_redaction-card-button">
                     {{#str}}sujets_title, mod_redaction{{/str}}
                 </a>
+                {{#apercuurl}}
+                <a href="{{apercuurl}}" class="mod_redaction-card-button mod_redaction-card-button-apercu">
+                    {{#str}}apercu, mod_redaction{{/str}}
+                </a>
+                {{/apercuurl}}
             </div>
             {{/sujetsenabled}}
         </div>

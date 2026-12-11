@@ -3372,3 +3372,8 @@
     fill: #495057;
     font-size: 0.8rem;
 }
+
+/* Request 24: the preview button under the subjects button of the teacher home page. */
+.mod_redaction-card-button-apercu {
+    margin-top: 0.5rem;
+}

@@ -130,6 +130,12 @@ if ($page !== '') {
             require_once(__DIR__ . '/pages/sujets.php');
             exit;
 
+        case 'apercu':
+            // Preview of the student screen, for whoever grades (request 24).
+            require_capability('mod/redaction:grade', $context);
+            require_once(__DIR__ . '/pages/sujets_apercu.php');
+            exit;
+
         case 'grading':
             // Grading interface.
             require_capability('mod/redaction:grade', $context);

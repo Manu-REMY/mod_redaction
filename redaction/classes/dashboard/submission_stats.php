@@ -208,7 +208,7 @@ class submission_stats {
         $params = array_merge([$this->redactionid, $status], $userparams);
         return $DB->count_records_select(
             'redaction_submission',
-            'redactionid = ? AND status = ?' . $userfilter,
+            'apercu = 0 AND redactionid = ? AND status = ?' . $userfilter,
             $params
         );
     }
@@ -225,7 +225,7 @@ class submission_stats {
         $params = array_merge([$this->redactionid], $userparams);
         return $DB->count_records_select(
             'redaction_submission',
-            'redactionid = ? AND grade IS NOT NULL' . $userfilter,
+            'apercu = 0 AND redactionid = ? AND grade IS NOT NULL' . $userfilter,
             $params
         );
     }
@@ -255,7 +255,7 @@ class submission_stats {
         $params = array_merge([$this->redactionid], $userparams);
         $grades = $DB->get_records_select(
             'redaction_submission',
-            'redactionid = ? AND grade IS NOT NULL' . $userfilter,
+            'apercu = 0 AND redactionid = ? AND grade IS NOT NULL' . $userfilter,
             $params,
             '',
             'grade'

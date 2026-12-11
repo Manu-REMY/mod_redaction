@@ -40,6 +40,8 @@ $templatedata = [
     'correctionurl' => (new moodle_url('/mod/redaction/view.php', ['id' => $cm->id, 'page' => 'correction']))->out(false),
     'sujetsenabled' => !empty($redaction->sujets_enabled),
     'sujetsurl' => (new moodle_url('/mod/redaction/view.php', ['id' => $cm->id, 'page' => 'sujets']))->out(false),
+    'apercuurl' => has_capability('mod/redaction:grade', $context) && \mod_redaction\sujets::apercu_possible((int) $redaction->id)
+        ? (new moodle_url('/mod/redaction/view.php', ['id' => $cm->id, 'page' => 'apercu']))->out(false) : '',
     'redactionurl' => (new moodle_url('/mod/redaction/view.php', ['id' => $cm->id, 'page' => 'redaction']))->out(false),
     'haswarning' => false,
     'warningmessage' => '',

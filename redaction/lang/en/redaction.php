@@ -970,3 +970,9 @@ $string['langue_titre_seul'] = 'Language mastery';
 $string['langue_plafond_eleve_pc'] = 'Your result is limited to {$a->plafond}% because your writing is insufficient in: {$a->liste}. Read your text again and correct these points to get the result of your explanations.';
 $string['sujets_jauge_aria'] = '{$a->valeur}% success, threshold at {$a->seuil}%';
 $string['sujets_jauge_seuil'] = 'Threshold: {$a}%';
+
+// Request 24: preview of the student screen for the teacher.
+$string['apercu'] = 'Preview';
+$string['apercu_bandeau'] = 'Preview: this is what a student sees, with the first subjects of the activity. The feedback of the AI is real. This copy is yours: it gives no grade in the gradebook and is not listed with the copies of the students.';
+$string['apercu_recommencer'] = 'Start the preview again';
+$string['apercu_impossible'] = 'Nothing to preview yet: the preview needs the assigned subjects mode and at least one subject.';

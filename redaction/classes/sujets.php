@@ -139,10 +139,43 @@ class sujets {
      * @throws \moodle_exception When there is no subject or the lock cannot be obtained.
      */
     public static function de_soumission(\stdClass $redaction, \stdClass $submission): array {
+        if (!empty($submission->apercu)) {
+            return self::d_apercu($redaction);
+        }
         if (self::individuel($redaction)) {
             return self::de_eleve($redaction, (int) $submission->userid);
         }
         return self::du_groupe($redaction, (int) $submission->groupid);
+    }
+
+    /**
+     * Subjects of the preview of a teacher (request 24): the first ones of the activity, as many as a group or a
+     * student receives. Nothing is drawn nor stored, so the attributions of the students never move.
+     *
+     * @param \stdClass $redaction The activity record.
+     * @return \stdClass[] Subject records, keyed by id, ordered by rank.
+     * @throws \moodle_exception When the activity has no subject.
+     */
+    public static function d_apercu(\stdClass $redaction): array {
+        global $DB;
+        $n = max(1, (int) ($redaction->sujets_par_groupe ?? 2));
+        $sujets = $DB->get_records('redaction_sujet', ['redactionid' => $redaction->id], 'sortorder, id', '*', 0, $n);
+        if (!$sujets) {
+            throw new \moodle_exception('sujets_aucun', 'mod_redaction');
+        }
+        return $sujets;
+    }
+
+    /**
+     * Whether an activity can be previewed: assigned subjects mode, with at least one subject (request 24).
+     *
+     * @param int $redactionid Activity id.
+     * @return bool
+     */
+    public static function apercu_possible(int $redactionid): bool {
+        global $DB;
+        return (bool) $DB->get_field('redaction', 'sujets_enabled', ['id' => $redactionid])
+            && $DB->record_exists('redaction_sujet', ['redactionid' => $redactionid]);
     }
 
     /**

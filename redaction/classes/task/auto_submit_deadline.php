@@ -152,7 +152,7 @@ class auto_submit_deadline extends \core\task\scheduled_task {
             return [0, 0, 0];
         }
         [$insql, $params] = $DB->get_in_or_equal(array_keys($redactions));
-        $brouillons = $DB->get_records_select('redaction_submission', "status = 0 AND redactionid $insql", $params);
+        $brouillons = $DB->get_records_select('redaction_submission', "status = 0 AND apercu = 0 AND redactionid $insql", $params);
         $factory = \core\lock\lock_config::get_lock_factory('mod_redaction');
         foreach ($brouillons as $brouillon) {
             $redaction = $redactions[$brouillon->redactionid];

@@ -355,6 +355,8 @@ function redaction_get_or_create_submission($redaction, $groupid, $userid) {
         $params['userid'] = $userid;
         $params['groupid'] = $groupid;
     }
+    // Never the preview copy of a teacher (request 24).
+    $params['apercu'] = 0;
 
     $record = $DB->get_record('redaction_submission', $params);
 
@@ -395,6 +397,72 @@ function redaction_get_or_create_submission($redaction, $groupid, $userid) {
     }
 
     return $record;
+}
+
+/**
+ * Preview copy of a teacher in the assigned subjects mode (request 24): read, or created on first call.
+ *
+ * It belongs to the teacher alone, with no group, and is flagged: it is never graded in the gradebook, never listed
+ * with the copies of the students and has no deadline.
+ *
+ * @param stdClass $redaction The activity record
+ * @param int $userid The teacher
+ * @return stdClass
+ */
+function redaction_get_or_create_apercu($redaction, int $userid) {
+    global $DB;
+
+    $params = ['redactionid' => $redaction->id, 'userid' => $userid, 'groupid' => 0, 'apercu' => 1];
+    $factory = \core\lock\lock_config::get_lock_factory('mod_redaction');
+    $lock = $factory->get_lock('redaction_apercu_' . $redaction->id . '_' . $userid, 5);
+    if (!$lock) {
+        throw new \moodle_exception('sujets_verrou', 'mod_redaction');
+    }
+    try {
+        $record = $DB->get_record('redaction_submission', $params);
+        if (!$record) {
+            $id = $DB->insert_record('redaction_submission', (object) ($params + [
+                'status' => 0, 'contenuformat' => FORMAT_HTML, 'feedbackformat' => FORMAT_HTML,
+                'timecreated' => time(), 'timemodified' => time(),
+            ]));
+            $record = $DB->get_record('redaction_submission', ['id' => $id], '*', MUST_EXIST);
+        }
+    } finally {
+        $lock->release();
+    }
+    return $record;
+}
+
+/**
+ * Deletes the preview copy of a teacher with everything that hangs off it (request 24), so the preview starts again.
+ *
+ * @param stdClass $redaction The activity record
+ * @param int $userid The teacher
+ * @return bool Whether a preview copy existed
+ */
+function redaction_delete_apercu($redaction, int $userid): bool {
+    global $DB;
+
+    $copies = $DB->get_records('redaction_submission',
+        ['redactionid' => $redaction->id, 'userid' => $userid, 'groupid' => 0, 'apercu' => 1], '', 'id');
+    foreach ($copies as $copie) {
+        $evaluationids = $DB->get_fieldset_select('redaction_ai_evaluations', 'id', 'submissionid = ?', [$copie->id]);
+        if ($evaluationids) {
+            // A correction still queued would fail once its evaluation is gone.
+            $enattente = array_flip($evaluationids);
+            foreach ($DB->get_records('task_adhoc', ['classname' => '\\mod_redaction\\task\\evaluate_submission'], '', 'id, customdata') as $tache) {
+                if (isset($enattente[(int) (json_decode((string) $tache->customdata)->evaluationid ?? 0)])) {
+                    $DB->delete_records('task_adhoc', ['id' => $tache->id]);
+                }
+            }
+            $DB->delete_records_list('redaction_sujet_membre', 'evaluationid', $evaluationids);
+        }
+        $DB->delete_records('redaction_ai_evaluations', ['submissionid' => $copie->id]);
+        $DB->delete_records('redaction_sujet_reponse', ['submissionid' => $copie->id]);
+        $DB->delete_records('redaction_history', ['submissionid' => $copie->id]);
+        $DB->delete_records('redaction_submission', ['id' => $copie->id]);
+    }
+    return !empty($copies);
 }
 
 /**
@@ -801,7 +869,8 @@ function redaction_get_user_grades_sujets($redaction, $userid = 0, $pourcarnet =
     $meilleures = [];
     $imposees = [];
     // Request 16: only the latest successful final correction grades a copy, whatever the language setting is now.
-    foreach ($DB->get_records('redaction_submission', ['redactionid' => $redaction->id]) as $submission) {
+    // The preview copy of a teacher never gives a grade (request 24).
+    foreach ($DB->get_records('redaction_submission', ['redactionid' => $redaction->id, 'apercu' => 0]) as $submission) {
         $evaluations = $DB->get_records_select_menu(
             'redaction_ai_evaluations',
             "submissionid = ? AND finale = 1 AND status IN ('completed', 'applied') AND parsed_grade IS NOT NULL",
@@ -1048,6 +1117,10 @@ function redaction_can_submit_attempt($redaction, $submission, $correction = nul
  * @return bool
  */
 function redaction_deadline_passed($redaction, $submission): bool {
+    // The preview of a teacher has no deadline: a demonstration works at any time (request 24).
+    if (!empty($submission->apercu)) {
+        return false;
+    }
     $deadline = redaction_get_effective_deadline($redaction, (int) ($submission->userid ?? 0), (int) ($submission->groupid ?? 0));
     return !empty($deadline) && time() > $deadline;
 }
@@ -1119,7 +1192,7 @@ function redaction_retour_recu($submission): bool {
 function redaction_sujets_answered($redaction, $submission) {
     global $DB;
 
-    if (empty($submission->groupid) && !\mod_redaction\sujets::individuel($redaction)) {
+    if (empty($submission->groupid) && !\mod_redaction\sujets::individuel($redaction) && empty($submission->apercu)) {
         return false;
     }
 
@@ -1390,6 +1463,17 @@ function redaction_extend_settings_navigation(settings_navigation $settings, nav
         return;
     }
     $context = context_module::instance($cm->id);
+
+    // Preview, as in a quiz: the student screen with a copy of the teacher's own (request 24).
+    if (has_capability('mod/redaction:grade', $context) && \mod_redaction\sujets::apercu_possible((int) $cm->instance)) {
+        $redactionnode->add(
+            get_string('apercu', 'mod_redaction'),
+            new moodle_url('/mod/redaction/view.php', ['id' => $cm->id, 'page' => 'apercu']),
+            navigation_node::TYPE_SETTING,
+            null,
+            'mod_redaction_apercu'
+        );
+    }
 
     // Results tab, as in a quiz: the list of the copies with every attempt, for the teachers.
     if (has_capability('mod/redaction:grade', $context)) {

@@ -240,7 +240,7 @@ class grading_sujets implements renderable, templatable {
         // Three queries for the whole list, not three per group.
         $individuel = sujets::individuel($redaction);
         $soumissions = [];
-        $conditions = $individuel ? ['redactionid' => $redaction->id, 'groupid' => 0] : ['redactionid' => $redaction->id, 'userid' => 0];
+        $conditions = ['redactionid' => $redaction->id, 'apercu' => 0] + ($individuel ? ['groupid' => 0] : ['userid' => 0]);
         foreach ($DB->get_records('redaction_submission', $conditions) as $s) {
             $soumissions[$individuel ? $s->userid : $s->groupid] = $s;
         }
