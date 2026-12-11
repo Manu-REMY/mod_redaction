@@ -123,6 +123,27 @@ class notes_sujets {
     }
 
     /**
+     * Gauge of the student screen (request 23): a bar filled to the success percentage, a mark at the threshold.
+     *
+     * @param float $note Grade out of 20.
+     * @param float $seuil Threshold out of 20.
+     * @return array valeur and seuil (percentages), ok (threshold reached), ancre (start, middle or end: how the text
+     *               of the mark is aligned on it), bornes (whether the 0 and 100 labels fit).
+     */
+    public static function jauge(float $note, float $seuil): array {
+        $repere = self::pourcent($seuil);
+        return [
+            'valeur' => self::pourcent_affiche($note, $seuil),
+            'seuil' => $repere,
+            'ok' => $note >= $seuil,
+            // The text of the mark stays inside the bar: aligned on its side near an end.
+            'ancre' => $repere > 85 ? 'end' : ($repere < 15 ? 'start' : 'middle'),
+            // The 0 and 100 labels only when the text of the mark cannot run into them.
+            'bornes' => $repere >= 30 && $repere <= 75,
+        ];
+    }
+
+    /**
      * Success percentage shown for a grade next to its threshold: under the threshold, always under its percentage.
      *
      * With a threshold that is not a whole percentage (12.5/20), 12.4/20 and the threshold both round down to 62.

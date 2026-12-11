@@ -1,0 +1,47 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_redaction/sujets_jauge
+
+    Gauge of the student screen (request 23): a bar filled to the success percentage, with a mark at the threshold.
+    Positions are percentages in SVG attributes: no inline style.
+
+    Context variables required for this template:
+    * valeur, seuil - Success percentage and percentage of the threshold, from 0 to 100
+    * ok - The threshold is reached
+    * ancre - How the text of the mark is aligned on it: start, middle or end
+    * bornes, zero, cent - Whether the 0 and 100 labels fit, and their text
+    * aria, seuiltexte - Spoken description, text of the mark
+
+    Example context (json):
+    {
+        "valeur": 45, "seuil": 60, "ok": false, "ancre": "middle", "bornes": true, "zero": "0 %", "cent": "100 %",
+        "aria": "45 % de réussite, seuil à 60 %", "seuiltexte": "Seuil : 60 %"
+    }
+}}
+<div class="mod_redaction-se-jauge{{#ok}} mod_redaction-se-jauge-ok{{/ok}}">
+    <svg class="mod_redaction-se-jauge-svg" role="img" aria-label="{{aria}}" focusable="false">
+        <rect class="mod_redaction-se-jauge-piste" x="0" y="6" width="100%" height="12" rx="3"></rect>
+        <rect class="mod_redaction-se-jauge-plein" x="0" y="6" width="{{valeur}}%" height="12" rx="3"></rect>
+        <line class="mod_redaction-se-jauge-repere" x1="{{seuil}}%" y1="0" x2="{{seuil}}%" y2="24"></line>
+        <text class="mod_redaction-se-jauge-texte" x="{{seuil}}%" y="40" text-anchor="{{ancre}}">{{seuiltexte}}</text>
+        {{#bornes}}
+        <text class="mod_redaction-se-jauge-borne" x="0" y="40" text-anchor="start">{{zero}}</text>
+        <text class="mod_redaction-se-jauge-borne" x="100%" y="40" text-anchor="end">{{cent}}</text>
+        {{/bornes}}
+    </svg>
+</div>

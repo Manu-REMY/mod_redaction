@@ -406,5 +406,27 @@ test('pourcentage affiché : seuil entier, rien ne change (11,9 donne 59 ; 12,4 
     notes_sujets::pourcent_affiche(11.9, 12.0) === 59 && notes_sujets::pourcent_affiche(12.4, 12.0) === 62);
 test('pourcentage affiché : jamais négatif (seuil 0,1)', fn() => notes_sujets::pourcent_affiche(0.0, 0.1) === 0);
 
+// Request 23, gauge (11/12/2026): a bar filled to the success percentage, with a mark at the threshold.
+test('jauge : 9/20 pour un seuil de 12 : 45 %, repère à 60 %, pas atteint', function() {
+    $j = notes_sujets::jauge(9.0, 12.0);
+    return $j['valeur'] === 45 && $j['seuil'] === 60 && $j['ok'] === false && $j['ancre'] === 'middle' && $j['bornes'] === true;
+});
+test('jauge : 17,2/20 pour un seuil de 12 : 86 %, atteint', function() {
+    $j = notes_sujets::jauge(17.2, 12.0);
+    return $j['valeur'] === 86 && $j['seuil'] === 60 && $j['ok'] === true;
+});
+test('jauge : sous le seuil, le remplissage reste avant le repère (11,96 pour 12)', function() {
+    $j = notes_sujets::jauge(11.96, 12.0);
+    return $j['valeur'] === 59 && $j['ok'] === false;
+});
+test('jauge : seuil haut (18), le texte du repère s\'aligne à droite et les bornes sont cachées', function() {
+    $j = notes_sujets::jauge(10.0, 18.0);
+    return $j['seuil'] === 90 && $j['ancre'] === 'end' && $j['bornes'] === false;
+});
+test('jauge : seuil bas (2), le texte du repère s\'aligne à gauche', function() {
+    $j = notes_sujets::jauge(10.0, 2.0);
+    return $j['seuil'] === 10 && $j['ancre'] === 'start' && $j['bornes'] === false && $j['ok'] === true;
+});
+
 echo $failures ? "\n{$failures} échec(s)\n" : "\nTout est vert\n";
 exit($failures ? 1 : 0);

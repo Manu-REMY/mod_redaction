@@ -968,3 +968,5 @@ $string['sujets_tentative_detail_pc'] = 'This attempt: content {$a->fond}% · la
 $string['langue_titre_pc'] = 'Language mastery: {$a}%';
 $string['langue_titre_seul'] = 'Language mastery';
 $string['langue_plafond_eleve_pc'] = 'Your result is limited to {$a->plafond}% because your writing is insufficient in: {$a->liste}. Read your text again and correct these points to get the result of your explanations.';
+$string['sujets_jauge_aria'] = '{$a->valeur}% success, threshold at {$a->seuil}%';
+$string['sujets_jauge_seuil'] = 'Threshold: {$a}%';

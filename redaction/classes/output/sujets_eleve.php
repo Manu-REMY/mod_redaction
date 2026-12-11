@@ -94,6 +94,7 @@ class sujets_eleve implements renderable, templatable {
         $ecrire = fn(float $x): string => $pc
             ? (string) \mod_redaction\notes_sujets::pourcent_affiche($x, $seuil) : format_float($x, 1, true, true);
         $seuilecrit = $pc ? (string) \mod_redaction\notes_sujets::pourcent($seuil) : format_float($seuil, 0, true, true);
+        $jauge = fn(?float $x): ?array => $pc && $x !== null ? self::jauge($x, $seuil) : null;
         // The grade is the current user's own: a member who joined later has none, whatever the group got.
         $mesnotes = redaction_get_user_grades_sujets($redaction, $USER->id);
         $note = isset($mesnotes[$USER->id]) && $mesnotes[$USER->id]->rawgrade !== null ? (float) $mesnotes[$USER->id]->rawgrade : null;
@@ -282,7 +283,7 @@ class sujets_eleve implements renderable, templatable {
         $resultat = $this->resultat($toutes, $derniere, [
             'pending' => $pending || $enattente, 'indicatif' => $indicatif, 'atteint' => $atteint, 'note' => $note,
             'valide' => $valide, 'seuil' => $seuil, 'redaction' => $redaction, 'numero' => (int) $submission->training_count,
-            'pc' => $pc,
+            'pc' => $pc, 'jaugenote' => $jauge($note), 'jaugeindicatif' => $jauge($indicatif),
             'va' => $va, 'manque' => $manque, 'prochain' => $prochain, 'empeche' => $empeche, 'langue' => $langue,
             'compteur' => $compteur && $attendustotal > 0, 'trouves' => $attendustrouves, 'total' => $attendustotal,
             'canameliorer' => !$rendue && !$tard && $restants > 0, 'restants' => $restants,
@@ -312,6 +313,9 @@ class sujets_eleve implements renderable, templatable {
             'hasnote' => $note !== null,
             'lignenote' => $note !== null ? get_string('sujets_se_note' . $suffixe, 'mod_redaction', $ecrire($note)) : '',
             'pasdenote' => get_string($pc ? 'sujets_pas_de_resultat' : 'sujets_pas_de_note', 'mod_redaction'),
+            // The gauge of the grade, or of the last feedback before it; only with percentages.
+            'hasjauge' => $jauge($note ?? $indicatif) !== null,
+            'jauge' => $jauge($note ?? $indicatif),
             'restants' => $restants,
             'pending' => $pending,
             'estimation' => \mod_redaction\ai_evaluator::duree_estimee((int) $redaction->id),
@@ -366,12 +370,29 @@ class sujets_eleve implements renderable, templatable {
     }
 
     /**
+     * Context of the gauge template (request 23): the bar, its mark and their words.
+     *
+     * @param float $note Grade out of 20.
+     * @param float $seuil Threshold out of 20.
+     * @return array
+     */
+    protected static function jauge(float $note, float $seuil): array {
+        $jauge = \mod_redaction\notes_sujets::jauge($note, $seuil);
+        return $jauge + [
+            'aria' => get_string('sujets_jauge_aria', 'mod_redaction', (object) ['valeur' => $jauge['valeur'], 'seuil' => $jauge['seuil']]),
+            'seuiltexte' => get_string('sujets_jauge_seuil', 'mod_redaction', $jauge['seuil']),
+            'zero' => get_string('sujets_fmt_pc', 'mod_redaction', 0),
+            'cent' => get_string('sujets_fmt_pc', 'mod_redaction', 100),
+        ];
+    }
+
+    /**
      * What the feedback window shows about the latest correction, null while one runs or before any.
      *
      * @param array $toutes Evaluations of the copy, latest first: id, status, finale.
      * @param \stdClass|array $derniere Latest applied evaluation (empty when none).
      * @param array $d What export_for_template computed: pending, indicatif, atteint, note, valide, seuil, redaction,
-     *                 numero, pc (request 23: percentages), va, manque, prochain, empeche, langue, compteur, trouves,
+     *                 numero, pc (request 23: percentages), jaugenote, jaugeindicatif (their gauges, null without), va, manque, prochain, empeche, langue, compteur, trouves,
      *                 total, canameliorer, restants, canremettre.
      * @return array|null
      */
@@ -401,7 +422,10 @@ class sujets_eleve implements renderable, templatable {
             'hasprogresser' => !empty($d['langue']['progresser']),
             'progresser' => $d['langue']['progresser'] ?? [],
             'canameliorer' => false, 'ameliorer' => '', 'canremettre' => false,
+            'hasjauge' => false, 'jauge' => null,
         ];
+        $jaugenote = ['hasjauge' => ($d['jaugenote'] ?? null) !== null, 'jauge' => $d['jaugenote'] ?? null];
+        $jaugeindicatif = ['hasjauge' => ($d['jaugeindicatif'] ?? null) !== null, 'jauge' => $d['jaugeindicatif'] ?? null];
 
         if ($plusrecente->status === 'failed' && empty($plusrecente->finale)) {
             return ['estechec' => true, 'titre' => get_string('sujets_res_echec_titre', 'mod_redaction'),
@@ -420,7 +444,8 @@ class sujets_eleve implements renderable, templatable {
             return ['estfinale' => true, 'ok' => $d['valide'],
                 'titre' => get_string('sujets_res_finale_titre', 'mod_redaction'),
                 'ligne' => get_string('sujets_se_note' . $suffixe, 'mod_redaction', $f($d['note'])),
-                'sousligne' => get_string($d['valide'] ? 'sujets_valide' : 'sujets_pas_valide', 'mod_redaction', $niveau)] + $base;
+                'sousligne' => get_string($d['valide'] ? 'sujets_valide' : 'sujets_pas_valide', 'mod_redaction', $niveau)]
+                + $jaugenote + $base;
         }
         if ($d['indicatif'] === null) {
             return null;
@@ -432,13 +457,14 @@ class sujets_eleve implements renderable, templatable {
                 'sousligne' => get_string('sujets_se_atteint', 'mod_redaction', $niveau),
                 'canameliorer' => $d['canameliorer'],
                 'ameliorer' => get_string('sujets_res_ameliorer', 'mod_redaction', $d['restants']),
-                'canremettre' => $d['canremettre']] + $base;
+                'canremettre' => $d['canremettre']] + $jaugeindicatif + $base;
         }
         if ($pc) {
             $seuilpc = \mod_redaction\notes_sujets::pourcent($d['seuil']);
             return ['estretour' => true, 'titre' => $titre,
                 'ligne' => get_string('sujets_res_note_ko_pc', 'mod_redaction', (object) ['note' => $f($d['indicatif']), 'seuil' => $seuilpc]),
-                'sousligne' => get_string('sujets_res_encore_pc', 'mod_redaction', max(1, $seuilpc - (int) $f($d['indicatif'])))] + $base;
+                'sousligne' => get_string('sujets_res_encore_pc', 'mod_redaction', max(1, $seuilpc - (int) $f($d['indicatif'])))]
+                + $jaugeindicatif + $base;
         }
         $ecart = max(0.1, round($d['seuil'] - $d['indicatif'], 1));
         return ['estretour' => true, 'titre' => $titre,

@@ -31,6 +31,8 @@
       validation, as sentences: out of 20, or as success percentages when the activity asks for them (request 23)
     * hasindicatif, ligneindicatif, pasatteint, atteint, numeroretour, max, restants - Last feedback before the final version
     * barrenote - Grade or last feedback in the bottom bar, empty when none
+    * hasjauge, jauge - Gauge of that percentage (template sujets_jauge), only when the activity shows percentages;
+      resultat carries its own
     * pending, echec, disabled, raison, canessai, canfinale, finaledisabled - State of the correction and of the buttons
     * etape, etapes - Current step (1 write, 2 feedback, 3 final version, 4 handed in) and the three steps: numero, libelle,
       fait, encours, avenir
@@ -57,7 +59,7 @@
         "etat": "brouillon", "etatlibelle": "Brouillon", "rendue": false, "dateremise": "", "hasdatelimite": true,
         "datelimite": "19/11/26, 07:00", "tard": false,
         "valide": false, "seuilrappel": "Il faut au moins 12/20", "niveau": "« presque maîtrisé »", "hasnote": false, "lignenote": "",
-        "pasdenote": "Pas encore de note", "barrenote": "13,1/20",
+        "pasdenote": "Pas encore de note", "barrenote": "13,1/20", "hasjauge": false, "jauge": null,
         "hasindicatif": true, "ligneindicatif": "Dernier retour : 13,1/20", "pasatteint": "Pas encore 12/20 sur ce retour.", "atteint": true, "numeroretour": 2, "max": 8, "restants": 6,
         "pending": false, "estimation": 90, "ecoule": 0, "echec": false, "disabled": false, "raison": "", "canessai": true, "canfinale": true, "finaledisabled": false,
         "etape": 3, "etapes": [{"numero": 1, "libelle": "Écrire", "fait": true, "encours": false, "avenir": false},
@@ -145,6 +147,7 @@
         <p class="mod_redaction-se-seuil">{{pasdenote}} · {{seuilrappel}}</p>
         {{/hasindicatif}}
         {{/hasnote}}
+        {{#hasjauge}}{{#jauge}}{{> mod_redaction/sujets_jauge}}{{/jauge}}{{/hasjauge}}
 
         {{#echec}}
         <div class="mod_redaction-se-notice mod_redaction-se-failed" role="status">{{#str}}sujets_correction_attente, mod_redaction{{/str}}</div>
@@ -243,6 +246,7 @@
             <strong>{{ligne}}</strong>
             <p>{{sousligne}}</p>
         </div>
+        {{#hasjauge}}{{#jauge}}{{> mod_redaction/sujets_jauge}}{{/jauge}}{{/hasjauge}}
         <details class="mod_redaction-se-detail">
             <summary>{{#str}}sujets_res_detail, mod_redaction{{/str}}</summary>
             {{> mod_redaction/sujets_cadre}}
@@ -253,6 +257,7 @@
             <span class="mod_redaction-se-mark" aria-hidden="true">{{#ok}}&#10003;{{/ok}}{{^ok}}&#10007;{{/ok}}</span>
             <span><strong>{{ligne}}</strong>{{#sousligne}} <span class="mod_redaction-se-res-sousligne">{{sousligne}}</span>{{/sousligne}}</span>
         </div>
+        {{#hasjauge}}{{#jauge}}{{> mod_redaction/sujets_jauge}}{{/jauge}}{{/hasjauge}}
         {{^estechec}}{{> mod_redaction/sujets_cadre}}{{/estechec}}
         {{/estseuil}}
     </div>

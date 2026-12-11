@@ -3340,3 +3340,35 @@
     color: #495057;
 }
 
+/* Request 23: gauge of the success percentage. Dark blue once the threshold is reached, light orange before. */
+.mod_redaction.mod_redaction-sujets-eleve .mod_redaction-se-jauge {
+    margin: 0.5rem 0 0.75rem;
+}
+.mod_redaction.mod_redaction-sujets-eleve .mod_redaction-se-jauge-svg {
+    display: block;
+    width: 100%;
+    height: 46px;
+    overflow: visible;
+}
+.mod_redaction.mod_redaction-sujets-eleve .mod_redaction-se-jauge-piste {
+    fill: #e4e8ee;
+}
+.mod_redaction.mod_redaction-sujets-eleve .mod_redaction-se-jauge-plein {
+    fill: #e8964a;
+}
+.mod_redaction.mod_redaction-sujets-eleve .mod_redaction-se-jauge-ok .mod_redaction-se-jauge-plein {
+    fill: #24407f;
+}
+.mod_redaction.mod_redaction-sujets-eleve .mod_redaction-se-jauge-repere {
+    stroke: #1f2933;
+    stroke-width: 3;
+}
+.mod_redaction.mod_redaction-sujets-eleve .mod_redaction-se-jauge-texte {
+    fill: #1f2933;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+.mod_redaction.mod_redaction-sujets-eleve .mod_redaction-se-jauge-borne {
+    fill: #495057;
+    font-size: 0.8rem;
+}

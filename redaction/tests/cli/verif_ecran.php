@@ -523,6 +523,11 @@ try {
     $check('percentage: the feedback window too', strpos($dp['resultat']['ligne'] ?? '', "85\u{a0}%") !== false
         && strpos($dp['resultat']['ligne'] ?? '/20', '/20') === false);
     $check('percentage: same validation as out of 20', $dp['atteint'] === $da['atteint'] && $dp['valide'] === $da['valide']);
+    $check('gauge: filled to 85 %, mark at the threshold, in the panel and in the window', $dp['hasjauge']
+        && $dp['jauge']['valeur'] === 85 && $dp['jauge']['seuil'] === \mod_redaction\notes_sujets::pourcent((float) $redaction->sujets_seuil)
+        && !empty($dp['resultat']['hasjauge']) && substr_count($hp, 'mod_redaction-se-jauge-svg') === 2
+        && strpos($hp, 'width="85%"') !== false && stripos($hp, 'style=') === false);
+    $check('gauge: none without the setting', empty($da['hasjauge']) && strpos($ha, 'mod_redaction-se-jauge') === false);
     $DB->set_field('redaction', 'sujets_pourcent', 0, ['id' => $redaction->id]);
     $redaction->sujets_pourcent = 0;
 

@@ -968,3 +968,5 @@ $string['sujets_tentative_detail_pc'] = 'Cette tentative : fond {$a->fond} % ·
 $string['langue_titre_pc'] = 'Maîtrise de la langue : {$a} %';
 $string['langue_titre_seul'] = 'Maîtrise de la langue';
 $string['langue_plafond_eleve_pc'] = 'Ton résultat est limité à {$a->plafond} % parce que ton écriture est insuffisante en : {$a->liste}. Relis-toi et corrige ces points pour obtenir le résultat de tes explications.';
+$string['sujets_jauge_aria'] = '{$a->valeur} % de réussite, seuil à {$a->seuil} %';
+$string['sujets_jauge_seuil'] = 'Seuil : {$a} %';
