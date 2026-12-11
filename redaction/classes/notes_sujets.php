@@ -105,6 +105,41 @@ class notes_sujets {
     }
 
     /**
+     * Success percentage of a grade, for the student of an activity that shows percentages (request 23).
+     *
+     * Rounded down: a grade under a threshold never reads as the percentage of that threshold (11.9/20 is 59, not 60).
+     *
+     * @param float $note Grade.
+     * @param float $sur Scale of the grade, 20 by default.
+     * @return int From 0 to 100.
+     * @throws \InvalidArgumentException When the scale is not positive: never a made-up percentage.
+     */
+    public static function pourcent(float $note, float $sur = self::NOTE_MAX): int {
+        if ($sur <= 0) {
+            throw new \InvalidArgumentException('Scale must be positive: ' . $sur);
+        }
+        // Rounded first to absorb the floating point error (13.8 / 20 * 100 is 68.99999999999999).
+        return (int) max(0, min(100, floor(round($note / $sur * 100, 6))));
+    }
+
+    /**
+     * Success percentage shown for a grade next to its threshold: under the threshold, always under its percentage.
+     *
+     * With a threshold that is not a whole percentage (12.5/20), 12.4/20 and the threshold both round down to 62.
+     *
+     * @param float $note Grade out of 20.
+     * @param float $seuil Threshold out of 20.
+     * @return int From 0 to 100.
+     */
+    public static function pourcent_affiche(float $note, float $seuil): int {
+        $pourcent = self::pourcent($note);
+        if ($note < $seuil) {
+            return max(0, min($pourcent, self::pourcent($seuil) - 1));
+        }
+        return $pourcent;
+    }
+
+    /**
      * Whether every explanation reaches the threshold but the total, with the language, does not.
      *
      * @param array $notes Grade of each answer out of 20.

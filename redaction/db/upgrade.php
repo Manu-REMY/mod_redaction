@@ -582,5 +582,16 @@ function xmldb_redaction_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026121004, 'redaction');
     }
 
+    if ($oldversion < 2026121100) {
+        // Request 23: an activity may show the student a success percentage instead of the grade out of 20. Off by default.
+        $table = new xmldb_table('redaction');
+        $field = new xmldb_field('sujets_pourcent', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, '0', 'sujets_niveau');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+
+        upgrade_mod_savepoint(true, 2026121100, 'redaction');
+    }
+
     return true;
 }

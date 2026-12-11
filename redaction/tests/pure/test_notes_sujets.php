@@ -369,5 +369,42 @@ test('final review 2 : au-dessus du seuil, à préciser ne donne pas non plus un
 test('filtrer : retire la phrase qui contient un mot du corrigé non écrit', fn() =>
     notes_sujets::filtrer('Bien. Pense à la traction.', 'E1 : traction.', 'Ma poutre.') === 'Bien.');
 
+// Request 23 (11/12/2026): the student may read a success percentage instead of the grade out of 20.
+test('pourcentage : 12,4/20 donne 62', fn() => notes_sujets::pourcent(12.4) === 62);
+test('pourcentage : 12/20 donne 60, 20 donne 100, 0 donne 0', fn() =>
+    notes_sujets::pourcent(12.0) === 60 && notes_sujets::pourcent(20.0) === 100 && notes_sujets::pourcent(0.0) === 0);
+test('pourcentage : sous le seuil, jamais arrondi au seuil (11,9 donne 59, pas 60)', fn() => notes_sujets::pourcent(11.9) === 59);
+test('pourcentage : 19,99 ne donne pas 100', fn() => notes_sujets::pourcent(19.99) === 99);
+test('pourcentage : pas d\'erreur de virgule flottante (13,8 donne 69 ; 11,6 donne 58)', fn() =>
+    notes_sujets::pourcent(13.8) === 69 && notes_sujets::pourcent(11.6) === 58 && notes_sujets::pourcent(8.2) === 41);
+test('pourcentage : autre échelle (1,3 sur 2 donne 65 ; 12 sur 18 donne 66)', fn() =>
+    notes_sujets::pourcent(1.3, 2.0) === 65 && notes_sujets::pourcent(12.0, 18.0) === 66);
+test('pourcentage : borné entre 0 et 100', fn() => notes_sujets::pourcent(21.0) === 100 && notes_sujets::pourcent(-1.0) === 0);
+test('pourcentage : une échelle nulle est refusée, pas de faux résultat', function() {
+    try {
+        notes_sujets::pourcent(5.0, 0.0);
+    } catch (\InvalidArgumentException $e) {
+        return true;
+    }
+    return false;
+});
+test('pourcentage : seuil entier de 1 à 20, atteint si et seulement si le pourcentage atteint celui du seuil', function() {
+    for ($seuil = 1; $seuil <= 20; $seuil++) {
+        for ($dix = 0; $dix <= 200; $dix++) {
+            $note = $dix / 10;
+            if (($note >= $seuil) !== (notes_sujets::pourcent($note) >= notes_sujets::pourcent((float) $seuil))) {
+                return false;
+            }
+        }
+    }
+    return true;
+});
+
+test('pourcentage affiché : seuil 12,5 (62 %), 12,4 se lit 61 et 12,5 se lit 62', fn() =>
+    notes_sujets::pourcent_affiche(12.4, 12.5) === 61 && notes_sujets::pourcent_affiche(12.5, 12.5) === 62);
+test('pourcentage affiché : seuil entier, rien ne change (11,9 donne 59 ; 12,4 donne 62)', fn() =>
+    notes_sujets::pourcent_affiche(11.9, 12.0) === 59 && notes_sujets::pourcent_affiche(12.4, 12.0) === 62);
+test('pourcentage affiché : jamais négatif (seuil 0,1)', fn() => notes_sujets::pourcent_affiche(0.0, 0.1) === 0);
+
 echo $failures ? "\n{$failures} échec(s)\n" : "\nTout est vert\n";
 exit($failures ? 1 : 0);

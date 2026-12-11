@@ -948,3 +948,23 @@ $string['apply_failed'] = 'La note n\'a pas pu être appliquée.';
 $string['sujets_statut_refuse'] = 'Dans le mode sujets attribués, l\'état d\'un rendu suit les corrections : il ne peut pas être changé à la main.';
 $string['sujets_verrou_correction'] = 'La correction est occupée, elle sera retentée.';
 $string['sujets_texte_inchange'] = 'Ton texte n\'a pas changé depuis son dernier retour : modifie-le avant d\'en demander un nouveau.';
+
+// Request 23: the result shown to the student as a success percentage.
+$string['sujets_pourcent'] = 'Afficher le résultat à l\'élève en pourcentage de réussite';
+$string['sujets_pourcent_help'] = 'L\'élève lit 62 % au lieu de 12,4/20 partout où une note s\'affiche : retour, version finale, seuil à atteindre. Le pourcentage est arrondi à l\'entier inférieur. L\'enseignant, le carnet de notes et le seuil gardent la note sur 20.';
+$string['sujets_fmt_note'] = '{$a}/20';
+$string['sujets_fmt_sur'] = '{$a->note}/{$a->sur}';
+$string['sujets_fmt_pc'] = '{$a} %';
+$string['sujets_se_note_pc'] = 'Ta réussite : {$a} %';
+$string['sujets_se_dernier_retour_pc'] = 'Dernier retour : {$a} % de réussite';
+$string['sujets_se_pas_atteint_pc'] = 'Pas encore {$a} % sur ce retour.';
+$string['sujets_res_note_ko_pc'] = '{$a->note} % de réussite · il faut {$a->seuil} %';
+$string['sujets_res_encore_pc'] = 'Encore {$a} % à gagner';
+$string['sujets_res_seuil_pc'] = '{$a} % de réussite · seuil atteint';
+$string['sujets_bandeau_seuil_pc'] = 'Seuil atteint à ton dernier retour ({$a} % de réussite) : tu peux rendre ta copie.';
+$string['sujets_seuil_rappel_pc'] = 'Il faut au moins {$a} % de réussite';
+$string['sujets_pas_de_resultat'] = 'Pas encore de résultat';
+$string['sujets_tentative_detail_pc'] = 'Cette tentative : fond {$a->fond} % · langue {$a->langue} % · en tout {$a->total} %';
+$string['langue_titre_pc'] = 'Maîtrise de la langue : {$a} %';
+$string['langue_titre_seul'] = 'Maîtrise de la langue';
+$string['langue_plafond_eleve_pc'] = 'Ton résultat est limité à {$a->plafond} % parce que ton écriture est insuffisante en : {$a->liste}. Relis-toi et corrige ces points pour obtenir le résultat de tes explications.';

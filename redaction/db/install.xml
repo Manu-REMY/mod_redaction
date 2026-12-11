@@ -30,6 +30,7 @@
         <FIELD NAME="langue_plafond" TYPE="number" LENGTH="5" NOTNULL="true" DEFAULT="9.5" SEQUENCE="false" DECIMALS="2" COMMENT="Grade cap out of 20 when the language requirement applies"/>
         <FIELD NAME="sujets_phrases" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="2" SEQUENCE="false" COMMENT="Sentences expected in each answer, 0 = no warning"/>
         <FIELD NAME="sujets_niveau" TYPE="char" LENGTH="2" NOTNULL="true" DEFAULT="F" SEQUENCE="false" COMMENT="Level the threshold validates: DM, F, PM, S or TS"/>
+        <FIELD NAME="sujets_pourcent" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="1=the student reads a success percentage instead of the grade out of 20"/>
         <FIELD NAME="sujets_theme" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="What the student explains, inserted in the grader prompt"/>
         <FIELD NAME="sujets_aide_partiel" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Help sentence when E1 is found but not E2"/>
         <FIELD NAME="sujets_aide_rien" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Help sentence when E1 is missing"/>

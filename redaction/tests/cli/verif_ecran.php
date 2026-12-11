@@ -506,6 +506,26 @@ try {
         && strpos($ha, get_string('sujets_langue_empeche', 'mod_redaction')) === false);
     $check('language: no inline style', stripos($ha, 'style=') === false);
 
+    // Request 23 (11/12/2026): with the setting, the student reads success percentages and no grade out of 20 at all.
+    $DB->set_field('redaction', 'sujets_pourcent', 1, ['id' => $redaction->id]);
+    $redaction->sujets_pourcent = 1;
+    [$dp, $hp] = $rendre($a);
+    $enregistrer('8b-pourcentage', $hp);
+    $check('percentage: no grade out of 20, 18 or 2 left on the screen', strpos($hp, '/20') === false
+        && strpos($hp, '/18') === false && strpos($hp, '1,3/2') === false);
+    $check('percentage: last feedback 85 %, threshold as a percentage', strpos($hp, "85\u{a0}%") !== false
+        && strpos($dp['ligneindicatif'], "85\u{a0}%") !== false && strpos($dp['pasatteint'], '/20') === false
+        && strpos($dp['seuilrappel'], "\u{a0}%") !== false);
+    $check('percentage: each subject on its own (85 % and 90 %)', array_column($dp['commentaires'], 'note') === ["85\u{a0}%", "90\u{a0}%"]);
+    $check('percentage: content 87 %, language 66 %, overall 85 %', strpos($dp['detailtentative'], "87\u{a0}%") !== false
+        && strpos($dp['detailtentative'], "66\u{a0}%") !== false && strpos($dp['detailtentative'], "85\u{a0}%") !== false
+        && strpos($dp['langue']['titre'], "66\u{a0}%") !== false);
+    $check('percentage: the feedback window too', strpos($dp['resultat']['ligne'] ?? '', "85\u{a0}%") !== false
+        && strpos($dp['resultat']['ligne'] ?? '/20', '/20') === false);
+    $check('percentage: same validation as out of 20', $dp['atteint'] === $da['atteint'] && $dp['valide'] === $da['valide']);
+    $DB->set_field('redaction', 'sujets_pourcent', 0, ['id' => $redaction->id]);
+    $redaction->sujets_pourcent = 0;
+
     // Right explanations, but the language keeps the total under the threshold: the student is told.
     $save($a, $s1[1]->id, 'Le moteur et la roue tourne pour aller vite.');
     $r = $submit($a);

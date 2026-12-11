@@ -27,8 +27,10 @@
     * hasphrases, phrases - Sentences expected in each answer, recalled under each answer box
     * items - Subjects: id, number, titre, contenu (HTML), reponse, readonly
     * etat, etatlibelle, rendue, dateremise, hasdatelimite, datelimite, tard - State of the copy and its deadline
-    * valide, seuil, niveau, hasnote, note - Grade of the copy (final version or teacher) and validation
-    * hasindicatif, indicatif, atteint, numeroretour, max, restants - Last feedback before the final version
+    * valide, niveau, hasnote, lignenote, seuilrappel, pasdenote - Grade of the copy (final version or teacher) and
+      validation, as sentences: out of 20, or as success percentages when the activity asks for them (request 23)
+    * hasindicatif, ligneindicatif, pasatteint, atteint, numeroretour, max, restants - Last feedback before the final version
+    * barrenote - Grade or last feedback in the bottom bar, empty when none
     * pending, echec, disabled, raison, canessai, canfinale, finaledisabled - State of the correction and of the buttons
     * etape, etapes - Current step (1 write, 2 feedback, 3 final version, 4 handed in) and the three steps: numero, libelle,
       fait, encours, avenir
@@ -41,7 +43,8 @@
     * items[].haspiste, items[].piste - Lead of the last feedback, under each answer
     * estimation, ecoule - Estimated time of a correction and time already spent on the running one, in seconds (timer)
     * hascommentaireprof, commentaireprof - Comment of the teacher, while the teacher grade stands
-    * hascommentaires, commentaires - Last feedback per subject: titre, note, sur, vide, juste, a_preciser, piste (has*)
+    * hascommentaires, commentaires - Last feedback per subject: titre, note (written with its scale), vide, juste,
+      a_preciser, piste (has*)
     * empeche - The explanations are right but the language keeps the total under the threshold
     * haslangue, langue - Language assessment of the last correction (template langue_bloc)
     * hasdetailtentative, detailtentative - Content, language and total of the last correction
@@ -53,8 +56,9 @@
             "haspiste": false, "piste": ""}],
         "etat": "brouillon", "etatlibelle": "Brouillon", "rendue": false, "dateremise": "", "hasdatelimite": true,
         "datelimite": "19/11/26, 07:00", "tard": false,
-        "valide": false, "seuil": "12", "niveau": "« presque maîtrisé »", "hasnote": false, "note": "",
-        "hasindicatif": true, "indicatif": "13,1", "atteint": true, "numeroretour": 2, "max": 8, "restants": 6,
+        "valide": false, "seuilrappel": "Il faut au moins 12/20", "niveau": "« presque maîtrisé »", "hasnote": false, "lignenote": "",
+        "pasdenote": "Pas encore de note", "barrenote": "13,1/20",
+        "hasindicatif": true, "ligneindicatif": "Dernier retour : 13,1/20", "pasatteint": "Pas encore 12/20 sur ce retour.", "atteint": true, "numeroretour": 2, "max": 8, "restants": 6,
         "pending": false, "estimation": 90, "ecoule": 0, "echec": false, "disabled": false, "raison": "", "canessai": true, "canfinale": true, "finaledisabled": false,
         "etape": 3, "etapes": [{"numero": 1, "libelle": "Écrire", "fait": true, "encours": false, "avenir": false},
             {"numero": 2, "libelle": "Retour", "fait": true, "encours": false, "avenir": false},
@@ -65,7 +69,7 @@
         "bandeauremise": "Seuil atteint à ton dernier retour (13,1/20) : tu peux rendre ta copie.",
         "hascommentaireprof": false, "commentaireprof": "",
         "hascommentaires": true,
-        "commentaires": [{"titre": "Ma poutre « flexion »", "hasnote": true, "note": "11,8", "sur": "18", "vide": false,
+        "commentaires": [{"titre": "Ma poutre « flexion »", "hasnote": true, "note": "11,8/18", "vide": false,
             "hasjuste": true, "juste": "Tu décris ta section.", "hasapreciser": true, "a_preciser": "Dis ce que subit chaque semelle.",
             "haspiste": true, "piste": "Que se passe-t-il quand ta poutre plie ?"}],
         "empeche": false, "haslangue": false, "hasdetailtentative": false, "detailtentative": ""
@@ -122,8 +126,8 @@
         <div class="mod_redaction-se-banner {{#valide}}mod_redaction-se-ok{{/valide}}{{^valide}}mod_redaction-se-ko{{/valide}}" role="status">
             <span class="mod_redaction-se-mark" aria-hidden="true">{{#valide}}&#10003;{{/valide}}{{^valide}}&#10007;{{/valide}}</span>
             <span class="mod_redaction-se-banner-text">
-                <strong>{{#str}}sujets_se_note, mod_redaction, {{note}}{{/str}} · {{#valide}}{{#str}}sujets_valide, mod_redaction, {{niveau}}{{/str}}{{/valide}}{{^valide}}{{#str}}sujets_pas_valide, mod_redaction, {{niveau}}{{/str}}{{/valide}}</strong>
-                <span class="mod_redaction-se-seuil">{{#str}}sujets_seuil_rappel, mod_redaction, {{seuil}}{{/str}}</span>
+                <strong>{{lignenote}} · {{#valide}}{{#str}}sujets_valide, mod_redaction, {{niveau}}{{/str}}{{/valide}}{{^valide}}{{#str}}sujets_pas_valide, mod_redaction, {{niveau}}{{/str}}{{/valide}}</strong>
+                <span class="mod_redaction-se-seuil">{{seuilrappel}}</span>
             </span>
         </div>
         {{/hasnote}}
@@ -132,13 +136,13 @@
         <div class="mod_redaction-se-banner {{#atteint}}mod_redaction-se-ok{{/atteint}}{{^atteint}}mod_redaction-se-ko{{/atteint}}" role="status">
             <span class="mod_redaction-se-mark" aria-hidden="true">{{#atteint}}&#10003;{{/atteint}}{{^atteint}}&#10007;{{/atteint}}</span>
             <span class="mod_redaction-se-banner-text">
-                <strong>{{#str}}sujets_se_dernier_retour, mod_redaction, {{indicatif}}{{/str}}</strong>
-                <span class="mod_redaction-se-seuil">{{#atteint}}{{#str}}sujets_se_atteint, mod_redaction, {{niveau}}{{/str}}{{/atteint}}{{^atteint}}{{#str}}sujets_se_pas_atteint, mod_redaction, {{seuil}}{{/str}}{{/atteint}}</span>
+                <strong>{{ligneindicatif}}</strong>
+                <span class="mod_redaction-se-seuil">{{#atteint}}{{#str}}sujets_se_atteint, mod_redaction, {{niveau}}{{/str}}{{/atteint}}{{^atteint}}{{pasatteint}}{{/atteint}}</span>
             </span>
         </div>
         {{/hasindicatif}}
         {{^hasindicatif}}
-        <p class="mod_redaction-se-seuil">{{#str}}sujets_pas_de_note, mod_redaction{{/str}} · {{#str}}sujets_seuil_rappel, mod_redaction, {{seuil}}{{/str}}</p>
+        <p class="mod_redaction-se-seuil">{{pasdenote}} · {{seuilrappel}}</p>
         {{/hasindicatif}}
         {{/hasnote}}
 
@@ -158,7 +162,7 @@
             <h3>{{#str}}sujets_se_retour_titre, mod_redaction, {{numeroretour}}{{/str}}</h3>
             {{#commentaires}}
             <div class="mod_redaction-se-comment">
-                <p class="mod_redaction-se-comment-title"><strong>{{titre}}</strong>{{#hasnote}} <span class="mod_redaction-se-comment-grade">{{note}}/{{sur}}</span>{{/hasnote}}</p>
+                <p class="mod_redaction-se-comment-title"><strong>{{titre}}</strong>{{#hasnote}} <span class="mod_redaction-se-comment-grade">{{note}}</span>{{/hasnote}}</p>
                 {{#vide}}<div class="mod_redaction-se-bloc mod_redaction-se-manque"><p class="mod_redaction-se-bloc-titre"><span aria-hidden="true">&#10007;</span> {{#str}}sujets_se_a_preciser, mod_redaction{{/str}}</p><p>{{#str}}sujets_se_vide, mod_redaction{{/str}}</p></div>{{/vide}}
                 {{#hasjuste}}<div class="mod_redaction-se-bloc mod_redaction-se-va"><p class="mod_redaction-se-bloc-titre"><span aria-hidden="true">&#10003;</span> {{#str}}sujets_se_juste, mod_redaction{{/str}}</p><p>{{juste}}</p></div>{{/hasjuste}}
                 {{#hasapreciser}}<div class="mod_redaction-se-bloc mod_redaction-se-manque"><p class="mod_redaction-se-bloc-titre"><span aria-hidden="true">&#10007;</span> {{#str}}sujets_se_a_preciser, mod_redaction{{/str}}</p><p>{{a_preciser}}</p></div>{{/hasapreciser}}
@@ -200,7 +204,7 @@
     </aside>
 </div>
 <div class="mod_redaction-se-barre">
-    <span class="mod_redaction-se-barre-etat">{{etatlibelle}}{{#hasnote}} · {{note}}/20{{/hasnote}}{{^hasnote}}{{#hasindicatif}} · {{indicatif}}/20{{/hasindicatif}}{{/hasnote}}</span>
+    <span class="mod_redaction-se-barre-etat">{{etatlibelle}}{{#barrenote}} · {{barrenote}}{{/barrenote}}</span>
     {{#proposerremise}}<button type="button" class="btn btn-primary btn-sm mod_redaction-se-remettre" data-action="remettre">{{#str}}sujets_se_finale, mod_redaction{{/str}}</button>{{/proposerremise}}
     <a class="btn btn-secondary btn-sm" href="#mod_redaction-se-volet-ancre">{{#str}}sujets_se_avancement, mod_redaction{{/str}}</a>
 </div>

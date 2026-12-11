@@ -191,6 +191,12 @@ class mod_redaction_mod_form extends moodleform_mod {
         $mform->addHelpButton('sujets_niveau', 'sujets_niveau', 'redaction');
         $mform->hideIf('sujets_niveau', 'sujets_enabled', 'eq', 0);
 
+        // Request 23: the student reads a success percentage, the teacher and the gradebook keep the grade out of 20.
+        $mform->addElement('selectyesno', 'sujets_pourcent', get_string('sujets_pourcent', 'redaction'));
+        $mform->setDefault('sujets_pourcent', 0);
+        $mform->addHelpButton('sujets_pourcent', 'sujets_pourcent', 'redaction');
+        $mform->hideIf('sujets_pourcent', 'sujets_enabled', 'eq', 0);
+
         // Language mastery: only the assigned subjects mode assesses it for now.
         $mform->addElement('selectyesno', 'langue_enabled', get_string('langue_enabled', 'redaction'));
         $mform->setDefault('langue_enabled', 1);

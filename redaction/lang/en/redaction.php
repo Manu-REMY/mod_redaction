@@ -948,3 +948,23 @@ $string['apply_failed'] = 'The grade could not be applied.';
 $string['sujets_statut_refuse'] = 'In the assigned subjects mode the status of a submission follows the corrections: it cannot be set by hand.';
 $string['sujets_verrou_correction'] = 'The correction is busy, it will be tried again.';
 $string['sujets_texte_inchange'] = 'Your text has not changed since its last feedback: change it before asking for a new one.';
+
+// Request 23: the result shown to the student as a success percentage.
+$string['sujets_pourcent'] = 'Show the result to the student as a success percentage';
+$string['sujets_pourcent_help'] = 'The student reads 62% instead of 12.4/20 everywhere a grade is shown: feedback, final version, threshold to reach. The percentage is rounded down. The teacher, the gradebook and the threshold keep the grade out of 20.';
+$string['sujets_fmt_note'] = '{$a}/20';
+$string['sujets_fmt_sur'] = '{$a->note}/{$a->sur}';
+$string['sujets_fmt_pc'] = '{$a}%';
+$string['sujets_se_note_pc'] = 'Your success: {$a}%';
+$string['sujets_se_dernier_retour_pc'] = 'Last feedback: {$a}% success';
+$string['sujets_se_pas_atteint_pc'] = 'Not {$a}% yet on this feedback.';
+$string['sujets_res_note_ko_pc'] = '{$a->note}% success · you need {$a->seuil}%';
+$string['sujets_res_encore_pc'] = '{$a}% more to gain';
+$string['sujets_res_seuil_pc'] = '{$a}% success · threshold reached';
+$string['sujets_bandeau_seuil_pc'] = 'Threshold reached on your last feedback ({$a}% success): you can hand in your copy.';
+$string['sujets_seuil_rappel_pc'] = 'At least {$a}% success is needed';
+$string['sujets_pas_de_resultat'] = 'No result yet';
+$string['sujets_tentative_detail_pc'] = 'This attempt: content {$a->fond}% · language {$a->langue}% · overall {$a->total}%';
+$string['langue_titre_pc'] = 'Language mastery: {$a}%';
+$string['langue_titre_seul'] = 'Language mastery';
+$string['langue_plafond_eleve_pc'] = 'Your result is limited to {$a->plafond}% because your writing is insufficient in: {$a->liste}. Read your text again and correct these points to get the result of your explanations.';

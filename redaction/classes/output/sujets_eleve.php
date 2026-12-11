@@ -88,6 +88,12 @@ class sujets_eleve implements renderable, templatable {
         $echec = $dernier && reset($dernier)->status === 'failed';
 
         $seuil = (float) $redaction->sujets_seuil;
+        // Request 23: the student of this activity reads a success percentage, never the grade out of 20.
+        $pc = !empty($redaction->sujets_pourcent);
+        $suffixe = $pc ? '_pc' : '';
+        $ecrire = fn(float $x): string => $pc
+            ? (string) \mod_redaction\notes_sujets::pourcent_affiche($x, $seuil) : format_float($x, 1, true, true);
+        $seuilecrit = $pc ? (string) \mod_redaction\notes_sujets::pourcent($seuil) : format_float($seuil, 0, true, true);
         // The grade is the current user's own: a member who joined later has none, whatever the group got.
         $mesnotes = redaction_get_user_grades_sujets($redaction, $USER->id);
         $note = isset($mesnotes[$USER->id]) && $mesnotes[$USER->id]->rawgrade !== null ? (float) $mesnotes[$USER->id]->rawgrade : null;
@@ -179,12 +185,19 @@ class sujets_eleve implements renderable, templatable {
                 } else {
                     $compteur = false;
                 }
+                $notesujet = '';
+                if (isset($detail['note']) && $pc) {
+                    $notesujet = get_string('sujets_fmt_pc', 'mod_redaction', \mod_redaction\notes_sujets::pourcent((float) $detail['note']));
+                } else if (isset($detail['note'])) {
+                    $notesujet = get_string('sujets_fmt_sur', 'mod_redaction', (object) [
+                        'note' => format_float(\mod_redaction\notes_sujets::sur_echelle((float) $detail['note'], $p), 1, true, true),
+                        'sur' => format_float(\mod_redaction\notes_sujets::NOTE_MAX - $p, 1, true, true),
+                    ]);
+                }
                 $commentaires[] = [
                     'titre' => $titre,
                     'hasnote' => isset($detail['note']),
-                    'note' => isset($detail['note'])
-                        ? format_float(\mod_redaction\notes_sujets::sur_echelle((float) $detail['note'], $p), 1, true, true) : '',
-                    'sur' => format_float(\mod_redaction\notes_sujets::NOTE_MAX - $p, 1, true, true),
+                    'note' => $notesujet,
                     'commentaire' => (string) ($detail['commentaire'] ?? ''),
                     'vide' => !empty($detail['vide']),
                     'hasjuste' => $juste !== '',
@@ -195,20 +208,29 @@ class sujets_eleve implements renderable, templatable {
                     'piste' => $piste,
                 ];
             }
-            $langue = langue_bloc::donnees($derniere->langue_json, false);
+            $langue = langue_bloc::donnees($derniere->langue_json, false, $pc);
             if ($langue !== null && $derniere->parsed_grade !== null) {
                 $languelue = json_decode($derniere->langue_json, true);
                 $points = (float) ($languelue['points'] ?? 0);
                 $total = (float) $derniere->parsed_grade;
                 // Request 3: under a cap, the content is what the grade was before it.
                 $calculee = (float) ($languelue['plafond']['avant'] ?? $total);
-                $detailtentative = get_string('sujets_tentative_detail', 'mod_redaction', (object) [
-                    'fond' => format_float($calculee - $points, 1, true, true),
-                    'surfond' => format_float(\mod_redaction\notes_sujets::NOTE_MAX - $p, 1, true, true),
-                    'langue' => format_float($points, 1, true, true),
-                    'surlangue' => format_float($p, 1, true, true),
-                    'total' => format_float($total, 1, true, true),
-                ]);
+                if (!$pc) {
+                    $detailtentative = get_string('sujets_tentative_detail', 'mod_redaction', (object) [
+                        'fond' => format_float($calculee - $points, 1, true, true),
+                        'surfond' => format_float(\mod_redaction\notes_sujets::NOTE_MAX - $p, 1, true, true),
+                        'langue' => format_float($points, 1, true, true),
+                        'surlangue' => format_float($p, 1, true, true),
+                        'total' => format_float($total, 1, true, true),
+                    ]);
+                } else if ($p > 0 && $p < \mod_redaction\notes_sujets::NOTE_MAX) {
+                    // Each part on its own scale: no point out of 20 is left on the screen.
+                    $detailtentative = get_string('sujets_tentative_detail_pc', 'mod_redaction', (object) [
+                        'fond' => \mod_redaction\notes_sujets::pourcent($calculee - $points, \mod_redaction\notes_sujets::NOTE_MAX - $p),
+                        'langue' => \mod_redaction\notes_sujets::pourcent($points, $p),
+                        'total' => $ecrire($total),
+                    ]);
+                }
                 $empeche = \mod_redaction\notes_sujets::juste_sauf_langue($notes, $total, $seuil);
             }
             // Before the final version, the grade of the last feedback is only an indication.
@@ -260,6 +282,7 @@ class sujets_eleve implements renderable, templatable {
         $resultat = $this->resultat($toutes, $derniere, [
             'pending' => $pending || $enattente, 'indicatif' => $indicatif, 'atteint' => $atteint, 'note' => $note,
             'valide' => $valide, 'seuil' => $seuil, 'redaction' => $redaction, 'numero' => (int) $submission->training_count,
+            'pc' => $pc,
             'va' => $va, 'manque' => $manque, 'prochain' => $prochain, 'empeche' => $empeche, 'langue' => $langue,
             'compteur' => $compteur && $attendustotal > 0, 'trouves' => $attendustrouves, 'total' => $attendustotal,
             'canameliorer' => !$rendue && !$tard && $restants > 0, 'restants' => $restants,
@@ -284,10 +307,11 @@ class sujets_eleve implements renderable, templatable {
             'phrases' => $phrases,
             'items' => $items,
             'valide' => $valide,
-            'seuil' => format_float($seuil, 0, true, true),
+            'seuilrappel' => get_string('sujets_seuil_rappel' . $suffixe, 'mod_redaction', $seuilecrit),
             'niveau' => \mod_redaction\notes_sujets::niveau($redaction),
             'hasnote' => $note !== null,
-            'note' => $note !== null ? format_float($note, 1, true, true) : '',
+            'lignenote' => $note !== null ? get_string('sujets_se_note' . $suffixe, 'mod_redaction', $ecrire($note)) : '',
+            'pasdenote' => get_string($pc ? 'sujets_pas_de_resultat' : 'sujets_pas_de_note', 'mod_redaction'),
             'restants' => $restants,
             'pending' => $pending,
             'estimation' => \mod_redaction\ai_evaluator::duree_estimee((int) $redaction->id),
@@ -313,7 +337,12 @@ class sujets_eleve implements renderable, templatable {
             'rendue' => $rendue,
             'dateremise' => $rendue && $submission->timesubmitted ? userdate((int) $submission->timesubmitted, get_string('strftimedatetimeshort', 'langconfig')) : '',
             'hasindicatif' => $note === null && $indicatif !== null,
-            'indicatif' => $indicatif !== null ? format_float($indicatif, 1, true, true) : '',
+            'ligneindicatif' => $indicatif !== null
+                ? get_string('sujets_se_dernier_retour' . $suffixe, 'mod_redaction', $ecrire($indicatif)) : '',
+            'pasatteint' => get_string('sujets_se_pas_atteint' . $suffixe, 'mod_redaction', $seuilecrit),
+            // Bottom bar of a narrow screen: the grade, or the last feedback before it.
+            'barrenote' => $note !== null || $indicatif !== null
+                ? get_string($pc ? 'sujets_fmt_pc' : 'sujets_fmt_note', 'mod_redaction', $ecrire($note ?? $indicatif)) : '',
             'atteint' => $atteint,
             'numeroretour' => (int) $submission->training_count,
             'max' => $maxeffective,
@@ -332,7 +361,7 @@ class sujets_eleve implements renderable, templatable {
             'resultat' => $resultat,
             // Idea 2: the threshold is reached on the last feedback and the copy can be handed in.
             'proposerremise' => $atteint && $finalepossible && !$verrou && !$pending && $note === null,
-            'bandeauremise' => $atteint ? get_string('sujets_bandeau_seuil', 'mod_redaction', format_float($indicatif, 1, true, true)) : '',
+            'bandeauremise' => $atteint ? get_string('sujets_bandeau_seuil' . $suffixe, 'mod_redaction', $ecrire($indicatif)) : '',
         ];
     }
 
@@ -342,8 +371,8 @@ class sujets_eleve implements renderable, templatable {
      * @param array $toutes Evaluations of the copy, latest first: id, status, finale.
      * @param \stdClass|array $derniere Latest applied evaluation (empty when none).
      * @param array $d What export_for_template computed: pending, indicatif, atteint, note, valide, seuil, redaction,
-     *                 numero, va, manque, prochain, empeche, langue, compteur, trouves, total, canameliorer, restants,
-     *                 canremettre.
+     *                 numero, pc (request 23: percentages), va, manque, prochain, empeche, langue, compteur, trouves,
+     *                 total, canameliorer, restants, canremettre.
      * @return array|null
      */
     protected function resultat(array $toutes, $derniere, array $d): ?array {
@@ -351,7 +380,10 @@ class sujets_eleve implements renderable, templatable {
         if (!$plusrecente || $d['pending']) {
             return null;
         }
-        $f = fn(float $x) => format_float($x, 1, true, true);
+        $pc = !empty($d['pc']);
+        $suffixe = $pc ? '_pc' : '';
+        $f = fn(float $x) => $pc
+            ? (string) \mod_redaction\notes_sujets::pourcent_affiche($x, $d['seuil']) : format_float($x, 1, true, true);
         $base = [
             'evaluationid' => (int) $plusrecente->id,
             'estretour' => false, 'estseuil' => false, 'estfinale' => false, 'estechec' => false, 'ok' => false,
@@ -387,7 +419,7 @@ class sujets_eleve implements renderable, templatable {
             }
             return ['estfinale' => true, 'ok' => $d['valide'],
                 'titre' => get_string('sujets_res_finale_titre', 'mod_redaction'),
-                'ligne' => get_string('sujets_se_note', 'mod_redaction', $f($d['note'])),
+                'ligne' => get_string('sujets_se_note' . $suffixe, 'mod_redaction', $f($d['note'])),
                 'sousligne' => get_string($d['valide'] ? 'sujets_valide' : 'sujets_pas_valide', 'mod_redaction', $niveau)] + $base;
         }
         if ($d['indicatif'] === null) {
@@ -396,11 +428,17 @@ class sujets_eleve implements renderable, templatable {
         $titre = get_string('sujets_se_retour_titre', 'mod_redaction', $d['numero']);
         if ($d['atteint']) {
             return ['estseuil' => true, 'ok' => true, 'titre' => $titre,
-                'ligne' => get_string('sujets_res_seuil', 'mod_redaction', $f($d['indicatif'])),
+                'ligne' => get_string('sujets_res_seuil' . $suffixe, 'mod_redaction', $f($d['indicatif'])),
                 'sousligne' => get_string('sujets_se_atteint', 'mod_redaction', $niveau),
                 'canameliorer' => $d['canameliorer'],
                 'ameliorer' => get_string('sujets_res_ameliorer', 'mod_redaction', $d['restants']),
                 'canremettre' => $d['canremettre']] + $base;
+        }
+        if ($pc) {
+            $seuilpc = \mod_redaction\notes_sujets::pourcent($d['seuil']);
+            return ['estretour' => true, 'titre' => $titre,
+                'ligne' => get_string('sujets_res_note_ko_pc', 'mod_redaction', (object) ['note' => $f($d['indicatif']), 'seuil' => $seuilpc]),
+                'sousligne' => get_string('sujets_res_encore_pc', 'mod_redaction', max(1, $seuilpc - (int) $f($d['indicatif'])))] + $base;
         }
         $ecart = max(0.1, round($d['seuil'] - $d['indicatif'], 1));
         return ['estretour' => true, 'titre' => $titre,

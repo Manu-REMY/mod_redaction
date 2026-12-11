@@ -36,9 +36,10 @@ class langue_bloc {
      *
      * @param string|null $languejson The langue_json field of an evaluation.
      * @param bool $pourenseignant Whether to show how many quotes of the AI were dropped.
+     * @param bool $pourcent Request 23, for the student: success percentages instead of points.
      * @return array|null Null when the correction did not assess the language.
      */
-    public static function donnees(?string $languejson, bool $pourenseignant): ?array {
+    public static function donnees(?string $languejson, bool $pourenseignant, bool $pourcent = false): ?array {
         $langue = json_decode((string) $languejson, true);
         if (!is_array($langue) || !is_array($langue['paliers'] ?? null)) {
             return null;
@@ -107,8 +108,10 @@ class langue_bloc {
             $noms = array_map(fn($dimension) => \core_text::strtolower(get_string('langue_dim_' . $dimension, 'mod_redaction')),
                 array_intersect(langue::DIMENSIONS, (array) ($langue['plafond']['defaillantes'] ?? [])));
             $exigence = langue::EXIGENCES[(int) ($langue['plafond']['exigence'] ?? 0)] ?? 'aucune';
-            $plafond = get_string($pourenseignant ? 'langue_plafond_enseignant' : 'langue_plafond_eleve', 'mod_redaction', (object) [
-                'plafond' => format_float((float) $langue['plafond']['note'], 1, true, true),
+            $chaine = $pourenseignant ? 'langue_plafond_enseignant' : ($pourcent ? 'langue_plafond_eleve_pc' : 'langue_plafond_eleve');
+            $plafond = get_string($chaine, 'mod_redaction', (object) [
+                'plafond' => $pourcent ? \mod_redaction\notes_sujets::pourcent((float) $langue['plafond']['note'])
+                    : format_float((float) $langue['plafond']['note'], 1, true, true),
                 'avant' => format_float((float) ($langue['plafond']['avant'] ?? 0), 1, true, true),
                 'liste' => implode(', ', $noms),
                 'exigence' => get_string('langue_exigence_nom_' . $exigence, 'mod_redaction'),
@@ -116,13 +119,22 @@ class langue_bloc {
         }
 
         $ecartees = (int) ($langue['ecartees'] ?? 0);
+        $sur = (float) ($langue['sur'] ?? 0);
+        if (!$pourcent) {
+            $titre = get_string('langue_titre', 'mod_redaction', (object) [
+                'points' => format_float((float) ($langue['points'] ?? 0), 1, true, true),
+                'sur' => format_float($sur, 1, true, true),
+            ]);
+        } else if ($sur > 0) {
+            $titre = get_string('langue_titre_pc', 'mod_redaction', \mod_redaction\notes_sujets::pourcent((float) ($langue['points'] ?? 0), $sur));
+        } else {
+            // No scale kept with this correction: the title alone, never a made-up percentage.
+            $titre = get_string('langue_titre_seul', 'mod_redaction');
+        }
         return [
             'hasplafond' => $plafond !== '',
             'plafond' => $plafond,
-            'titre' => get_string('langue_titre', 'mod_redaction', (object) [
-                'points' => format_float((float) ($langue['points'] ?? 0), 1, true, true),
-                'sur' => format_float((float) ($langue['sur'] ?? 0), 1, true, true),
-            ]),
+            'titre' => $titre,
             'paliers' => $paliers,
             'hasfautes' => !empty($fautes),
             'fautes' => $fautes,
